@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arizona Offset / Dash Text</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+  <style>
+    @font-face {
+      font-family: "Arizona";
+      src: url("fonts/ABCArizonaText-Regular-Trial.otf") format("opentype");
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    #ui {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 320px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #111;
+      padding: 14px;
+      box-sizing: border-box;
+      z-index: 10;
+    }
+
+    #ui h1 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .control {
+      margin-bottom: 12px;
+    }
+
+    .control label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .control input[type="range"],
+    .control input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .control input[type="text"] {
+      padding: 6px 8px;
+      border: 1px solid #111;
+      background: #fff;
+    }
+
+    .value {
+      font-size: 11px;
+      color: #444;
+      margin-top: 4px;
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: #444;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .control button {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #111;
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <div class="control">
+        <button id="saveBtn">Export PNG</button>
+      </div>
+    <h1>Text contour study</h1>
+
+    <div class="control">
+      <label for="textInput">Text</label>
+      <input id="textInput" type="text" value="Writing of" />
+    </div>
+
+    <div class="control">
+      <label for="fontSizeSlider">Font size</label>
+      <input id="fontSizeSlider" type="range" min="80" max="420" step="1" value="220" />
+      <div class="value" id="fontSizeValue"></div>
+    </div>
+
+    <div class="control">
+      <label for="copiesSlider">Number of dashed contours</label>
+      <input id="copiesSlider" type="range" min="1" max="12" step="1" value="5" />
+      <div class="value" id="copiesValue"></div>
+    </div>
+
+    <div class="control">
+      <label for="offsetSlider">Contour offset distance</label>
+      <input id="offsetSlider" type="range" min="0" max="30" step="0.25" value="6" />
+      <div class="value" id="offsetValue"></div>
+    </div>
+
+    <div class="control">
+      <label for="dashSlider">Dash length</label>
+      <input id="dashSlider" type="range" min="2" max="40" step="0.5" value="8" />
+      <div class="value" id="dashValue"></div>
+    </div>
+
+    <div class="control">
+      <label for="gapSlider">Gap length</label>
+      <input id="gapSlider" type="range" min="2" max="40" step="0.5" value="8" />
+      <div class="value" id="gapValue"></div>
+    </div>
+
+    <div class="control">
+      <label for="sampleSlider">Curve detail</label>
+      <input id="sampleSlider" type="range" min="4" max="40" step="1" value="14" />
+      <div class="value" id="sampleValue"></div>
+    </div>
+
+    <div class="control">
+      <label for="strokeSlider">Stroke weight</label>
+      <input id="strokeSlider" type="range" min="0.25" max="4" step="0.05" value="1" />
+      <div class="value" id="strokeValue"></div>
+    </div>
+
+    <div class="hint">
+       <strong</strong>  <strong></strong>.
+    </div>
+  </div>
+
+  <script>
+    let p5Font;
+    let otFont;
+    let fontReady = false;
+
+    let textInput;
+    let fontSizeSlider;
+    let copiesSlider;
+    let offsetSlider;
+    let dashSlider;
+    let gapSlider;
+    let sampleSlider;
+    let strokeSlider;
+
+    let fontSizeValue;
+    let copiesValue;
+    let offsetValue;
+    let dashValue;
+    let gapValue;
+    let sampleValue;
+    let strokeValue;
+    let saveBtn;
+
+    function preload() {
+      p5Font = loadFont('fonts/ABCArizonaText-Regular-Trial.otf');
+    }
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      pixelDensity(2);
+      noFill();
+      stroke(20);
+      strokeJoin(ROUND);
+      strokeCap(ROUND);
+      textFont(p5Font);
+      saveBtn = select('#saveBtn');
+saveBtn.mousePressed(exportPNG);
+
+      textInput = select('#textInput');
+      fontSizeSlider = select('#fontSizeSlider');
+      copiesSlider = select('#copiesSlider');
+      offsetSlider = select('#offsetSlider');
+      dashSlider = select('#dashSlider');
+      gapSlider = select('#gapSlider');
+      sampleSlider = select('#sampleSlider');
+      strokeSlider = select('#strokeSlider');
+
+      fontSizeValue = select('#fontSizeValue');
+      copiesValue = select('#copiesValue');
+      offsetValue = select('#offsetValue');
+      dashValue = select('#dashValue');
+      gapValue = select('#gapValue');
+      sampleValue = select('#sampleValue');
+      strokeValue = select('#strokeValue');
+
+      opentype.load('fonts/ABCArizonaText-Regular-Trial.otf', function(err, font) {
+        if (err) {
+          console.error('OpenType load error:', err);
+          return;
+        }
+        otFont = font;
+        fontReady = true;
+      });
+    }
+
+    function draw() {
+      background(256);
+      updateLabels();
+
+      if (!fontReady || !otFont) {
+        drawLoadingMessage();
+        return;
+      }
+
+      const txt = textInput.value() || 'Writing of';
+      const fontSize = Number(fontSizeSlider.value());
+      const copies = Number(copiesSlider.value());
+      const offsetStep = Number(offsetSlider.value());
+      const dashLength = Number(dashSlider.value());
+      const gapLength = Number(gapSlider.value());
+      const curveDetail = Number(sampleSlider.value());
+      const sw = Number(strokeSlider.value());
+
+      textSize(fontSize);
+      const bounds = p5Font.textBounds(txt, 0, 0, fontSize);
+      const x = width * 0.5 - bounds.w * 0.5 - bounds.x;
+      const y = height * 0.5 + bounds.h * 0.5;
+
+      const contours = getContoursFromText(txt, x, y, fontSize, curveDetail);
+
+      strokeWeight(sw);
+
+      for (const contour of contours) {
+        if (contour.length < 2) continue;
+        const center = polygonCentroid(contour);
+
+        for (let i = 0; i < copies; i++) {
+          const distance = i * offsetStep;
+          const displaced = offsetPathFromCenter(contour, center, distance);
+          drawDashedClosedPath(displaced, dashLength, gapLength);
+        }
+      }
+    }
+
+    function drawLoadingMessage() {
+      push();
+      noStroke();
+      fill(20);
+      textAlign(CENTER, CENTER);
+      textSize(16);
+      text('Loading Arizona font...', width / 2, height / 2);
+      pop();
+    }
+
+    function updateLabels() {
+      fontSizeValue.html('Size: ' + fontSizeSlider.value());
+      copiesValue.html('Contours: ' + copiesSlider.value());
+      offsetValue.html('Offset: ' + offsetSlider.value() + ' px');
+      dashValue.html('Dash: ' + dashSlider.value() + ' px');
+      gapValue.html('Gap: ' + gapSlider.value() + ' px');
+      sampleValue.html('Curve detail: ' + sampleSlider.value());
+      strokeValue.html('Stroke: ' + strokeSlider.value() + ' px');
+    }
+
+    function getContoursFromText(txt, x, y, fontSize, curveDetail) {
+      const path = otFont.getPath(txt, x, y, fontSize);
+      const contours = [];
+      let currentContour = [];
+      let currentPoint = null;
+      let startPoint = null;
+
+      for (const cmd of path.commands) {
+        if (cmd.type === 'M') {
+          if (currentContour.length > 0) {
+            contours.push(currentContour);
+          }
+          currentContour = [{ x: cmd.x, y: cmd.y }];
+          currentPoint = { x: cmd.x, y: cmd.y };
+          startPoint = { x: cmd.x, y: cmd.y };
+        }
+
+        else if (cmd.type === 'L') {
+          currentContour.push({ x: cmd.x, y: cmd.y });
+          currentPoint = { x: cmd.x, y: cmd.y };
+        }
+
+        else if (cmd.type === 'Q') {
+          const pts = sampleQuadratic(
+            currentPoint,
+            { x: cmd.x1, y: cmd.y1 },
+            { x: cmd.x, y: cmd.y },
+            curveDetail
+          );
+          currentContour.push(...pts);
+          currentPoint = { x: cmd.x, y: cmd.y };
+        }
+
+        else if (cmd.type === 'C') {
+          const pts = sampleCubic(
+            currentPoint,
+            { x: cmd.x1, y: cmd.y1 },
+            { x: cmd.x2, y: cmd.y2 },
+            { x: cmd.x, y: cmd.y },
+            curveDetail
+          );
+          currentContour.push(...pts);
+          currentPoint = { x: cmd.x, y: cmd.y };
+        }
+
+        else if (cmd.type === 'Z') {
+          if (startPoint && currentContour.length > 0) {
+            contours.push(currentContour);
+            currentContour = [];
+            currentPoint = null;
+            startPoint = null;
+          }
+        }
+      }
+
+      if (currentContour.length > 0) {
+        contours.push(currentContour);
+      }
+
+      return contours;
+    }
+
+    function sampleQuadratic(p0, p1, p2, steps) {
+      const pts = [];
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const x = Math.pow(1 - t, 2) * p0.x + 2 * (1 - t) * t * p1.x + Math.pow(t, 2) * p2.x;
+        const y = Math.pow(1 - t, 2) * p0.y + 2 * (1 - t) * t * p1.y + Math.pow(t, 2) * p2.y;
+        pts.push({ x, y });
+      }
+      return pts;
+    }
+
+    function sampleCubic(p0, p1, p2, p3, steps) {
+      const pts = [];
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const x =
+          Math.pow(1 - t, 3) * p0.x +
+          3 * Math.pow(1 - t, 2) * t * p1.x +
+          3 * (1 - t) * Math.pow(t, 2) * p2.x +
+          Math.pow(t, 3) * p3.x;
+        const y =
+          Math.pow(1 - t, 3) * p0.y +
+          3 * Math.pow(1 - t, 2) * t * p1.y +
+          3 * (1 - t) * Math.pow(t, 2) * p2.y +
+          Math.pow(t, 3) * p3.y;
+        pts.push({ x, y });
+      }
+      return pts;
+    }
+
+    function offsetPathFromCenter(path, center, distance) {
+      const displaced = [];
+
+      for (const p of path) {
+        let dir = p5.Vector.sub(createVector(p.x, p.y), center);
+
+        if (dir.mag() < 0.0001) {
+          dir = createVector(1, 0);
+        } else {
+          dir.normalize();
+        }
+
+        displaced.push({
+          x: p.x + dir.x * distance,
+          y: p.y + dir.y * distance
+        });
+      }
+
+      return displaced;
+    }
+
+    function polygonCentroid(path) {
+      let x = 0;
+      let y = 0;
+
+      for (const p of path) {
+        x += p.x;
+        y += p.y;
+      }
+
+      return createVector(x / path.length, y / path.length);
+    }
+
+    function drawDashedClosedPath(path, dashLength, gapLength) {
+      if (!path || path.length < 2) return;
+
+      const cycle = dashLength + gapLength;
+      let travelled = 0;
+
+      for (let i = 0; i < path.length; i++) {
+        const a = path[i];
+        const b = path[(i + 1) % path.length];
+        const seg = dist(a.x, a.y, b.x, b.y);
+
+        if (seg === 0) continue;
+
+        let local = 0;
+
+        while (local < seg) {
+          const absolutePos = travelled + local;
+          const phase = absolutePos % cycle;
+          const remaining = seg - local;
+
+          if (phase < dashLength) {
+            const drawLen = min(dashLength - phase, remaining);
+            const t1 = local / seg;
+            const t2 = (local + drawLen) / seg;
+
+            const x1 = lerp(a.x, b.x, t1);
+            const y1 = lerp(a.y, b.y, t1);
+            const x2 = lerp(a.x, b.x, t2);
+            const y2 = lerp(a.y, b.y, t2);
+
+            line(x1, y1, x2, y2);
+            local += drawLen;
+          } else {
+            const skipLen = min(cycle - phase, remaining);
+            local += skipLen;
+          }
+        }
+
+        travelled += seg;
+      }
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+    }
+    function exportPNG() {
+  const stamp = year() +
+    nf(month(), 2) +
+    nf(day(), 2) + '_' +
+    nf(hour(), 2) +
+    nf(minute(), 2) +
+    nf(second(), 2);
+
+  saveCanvas('arizona_offset_' + stamp, 'png');
+}
+  </script>
+</body>
+</html>

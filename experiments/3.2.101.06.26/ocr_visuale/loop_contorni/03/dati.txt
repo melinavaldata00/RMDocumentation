@@ -1,0 +1,13 @@
+immagine: 03
+iterazioni: 10
+
+iter 1: 327 contorni
+iter 2: 253 contorni
+iter 3: 199 contorni
+iter 4: 120 contorni
+iter 5: 39 contorni
+iter 6: 18 contorni
+iter 7: 13 contorni
+iter 8: 11 contorni
+iter 9: 11 contorni
+iter 10: 2 contorni

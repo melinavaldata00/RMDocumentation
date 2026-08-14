@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Vector Echo Type - Node Density</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <script src="https://unpkg.com/opentype.js@latest/dist/opentype.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      overflow: hidden;
+      font-family: ABCArizonaText-Regular-Trial, sans-serif;
+    }
+
+    #ui {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 320px;
+      background: rgba(255,255,255,0.95);
+      border: 1px solid #000;
+      padding: 12px;
+      box-sizing: border-box;
+      z-index: 20;
+    }
+
+    #ui h2 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+    }
+
+    .row {
+      margin-bottom: 10px;
+    }
+
+    .row label {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .row input[type="text"],
+    .row input[type="range"],
+    .row select {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 8px;
+      background: white;
+      border: 1px solid black;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="ui">
+    <h2>Vector Echo Type</h2>
+
+    <div class="row">
+      <label for="textInput">Text</label>
+      <input id="textInput" type="text" value="Writing of" />
+    </div>
+
+    <div class="row">
+      <label for="fontSize">Font size</label>
+      <input id="fontSize" type="range" min="80" max="420" value="220" />
+    </div>
+
+    <div class="row">
+      <label for="copies">Copies</label>
+      <input id="copies" type="range" min="1" max="40" value="10" />
+    </div>
+
+    <div class="row">
+      <label for="offsetX">Offset X</label>
+      <input id="offsetX" type="range" min="-30" max="30" value="4" />
+    </div>
+
+    <div class="row">
+      <label for="offsetY">Offset Y</label>
+      <input id="offsetY" type="range" min="-30" max="30" value="4" />
+    </div>
+
+    <div class="row">
+      <label for="strokeW">Stroke weight</label>
+      <input id="strokeW" type="range" min="0.2" max="4" step="0.1" value="1.1" />
+    </div>
+
+    <div class="row">
+      <label for="nodeDensity">Node density</label>
+      <input id="nodeDensity" type="range" min="8" max="500" value="140" />
+    </div>
+
+    <div class="row">
+      <label for="samplePrecision">Curve precision</label>
+      <input id="samplePrecision" type="range" min="20" max="300" value="120" />
+    </div>
+
+    <div class="row">
+      <label for="modeSelect">Mode</label>
+      <select id="modeSelect">
+        <option value="linear">Linear</option>
+        <option value="wave">Wave</option>
+        <option value="squeeze">Squeeze</option>
+        <option value="radial">Radial</option>
+      </select>
+    </div>
+
+    <div class="row check">
+      <input id="showNodes" type="checkbox" checked />
+      <label for="showNodes">Show nodes</label>
+    </div>
+
+    <div class="row check">
+      <input id="fillBase" type="checkbox" />
+      <label for="fillBase">Fill first copy</label>
+    </div>
+
+    <div class="row">
+      <button id="saveBtn">Export PNG</button>
+    </div>
+  </div>
+
+  <script>
+    const FONT_PATH = "fonts/ABCArizonaText-Regular-Trial.otf";
+
+    let otFont = null;
+    let fontReady = false;
+
+    let currentPath = null;
+    let currentBounds = null;
+    let currentSignature = "";
+
+    let contours = [];
+    let nodeRects = [];
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      pixelDensity(2);
+
+      fetch(FONT_PATH)
+  .then(res => {
+    if (!res.ok) throw new Error("Font not found");
+    return res.arrayBuffer();
+  })
+  .then(buffer => {
+    otFont = opentype.parse(buffer);
+    fontReady = true;
+    rebuildGeometry();
+    redraw();
+  })
+  .catch(err => {
+    console.error("Error loading font:", err);
+  });
+    }
+
+    function draw() {
+      background(256);
+
+      if (!fontReady) {
+        fill(0);
+        noStroke();
+        textSize(18);
+        text("Loading font...", 40, 50);
+        return;
+      }
+
+      ensureGeometryUpdated();
+
+      const copies = getNum("copies");
+      const strokeW = getNum("strokeW");
+      const showNodes = getChecked("showNodes");
+      const fillBase = getChecked("fillBase");
+      const mode = getValue("modeSelect");
+
+      const originX = (width - (currentBounds.x2 - currentBounds.x1)) * 0.5 - currentBounds.x1;
+      const originY = (height + (currentBounds.y2 - currentBounds.y1)) * 0.5 - currentBounds.y2;
+
+      push();
+      translate(originX, originY);
+
+      for (let i = 0; i < copies; i++) {
+        const tr = getTransform(i, copies, mode);
+
+        push();
+        translate(tr.x, tr.y);
+        scale(tr.sx, tr.sy);
+
+        stroke(0);
+        strokeWeight(strokeW);
+
+        if (fillBase && i === 0) {
+          fill(0);
+        } else {
+          noFill();
+        }
+
+        drawResampledContours(contours);
+
+        if (showNodes) {
+          drawNodes(nodeRects);
+        }
+
+        pop();
+      }
+
+      pop();
+    }
+
+    function bindUI() {
+      [
+        "textInput",
+        "fontSize",
+        "copies",
+        "offsetX",
+        "offsetY",
+        "strokeW",
+        "nodeDensity",
+        "samplePrecision",
+        "modeSelect",
+        "showNodes",
+        "fillBase"
+      ].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", () => {
+          if (
+            id === "textInput" ||
+            id === "fontSize" ||
+            id === "nodeDensity" ||
+            id === "samplePrecision"
+          ) {
+            rebuildGeometry();
+          }
+          redraw();
+        });
+
+        el.addEventListener("change", () => {
+          if (
+            id === "textInput" ||
+            id === "fontSize" ||
+            id === "nodeDensity" ||
+            id === "samplePrecision"
+          ) {
+            rebuildGeometry();
+          }
+          redraw();
+        });
+      });
+
+      document.getElementById("saveBtn").addEventListener("click", () => {
+        saveCanvas("vector-echo-node-density", "png");
+      });
+    }
+
+    function ensureGeometryUpdated() {
+      const sig = [
+        getValue("textInput"),
+        getValue("fontSize"),
+        getValue("nodeDensity"),
+        getValue("samplePrecision"),
+        width,
+        height
+      ].join("|");
+
+      if (sig !== currentSignature) {
+        rebuildGeometry();
+      }
+    }
+
+    function rebuildGeometry() {
+      if (!fontReady) return;
+
+      const textValue = getValue("textInput");
+      const fontSize = getNum("fontSize");
+      const nodeDensity = getNum("nodeDensity");
+      const samplePrecision = getNum("samplePrecision");
+
+      currentPath = otFont.getPath(textValue, 0, 0, fontSize);
+      currentBounds = currentPath.getBoundingBox();
+
+      const denseContours = pathToDenseContours(currentPath.commands, samplePrecision);
+      contours = redistributeContoursByDensity(denseContours, nodeDensity);
+      nodeRects = contours.flat();
+
+      currentSignature = [
+        textValue,
+        fontSize,
+        nodeDensity,
+        samplePrecision,
+        width,
+        height
+      ].join("|");
+    }
+
+    function drawResampledContours(contoursArray) {
+      for (const contour of contoursArray) {
+        if (contour.length < 2) continue;
+
+        beginShape();
+        for (const pt of contour) {
+          vertex(pt.x, pt.y);
+        }
+        endShape(CLOSE);
+      }
+    }
+
+    function drawNodes(points) {
+      rectMode(CENTER);
+      noStroke();
+      fill(0);
+
+      for (const pt of points) {
+        rect(pt.x, pt.y, 3, 3);
+      }
+    }
+
+    function getTransform(i, copies, mode) {
+      const ox = getNum("offsetX");
+      const oy = getNum("offsetY");
+      const t = copies <= 1 ? 0 : i / (copies - 1);
+
+      if (mode === "linear") {
+        return { x: i * ox, y: i * oy, sx: 1, sy: 1 };
+      }
+
+      if (mode === "wave") {
+        return {
+          x: i * ox + sin(i * 0.45) * 16,
+          y: i * oy + cos(i * 0.4) * 10,
+          sx: 1,
+          sy: 1
+        };
+      }
+
+      if (mode === "squeeze") {
+        return {
+          x: i * ox,
+          y: i * oy,
+          sx: 1 - t * 0.22,
+          sy: 1 + t * 0.03
+        };
+      }
+
+      if (mode === "radial") {
+        const ang = t * TWO_PI * 1.25;
+        const r = t * 70;
+        return {
+          x: cos(ang) * r + i * ox * 0.25,
+          y: sin(ang) * r + i * oy * 0.25,
+          sx: 1,
+          sy: 1
+        };
+      }
+
+      return { x: 0, y: 0, sx: 1, sy: 1 };
+    }
+
+    function pathToDenseContours(commands, precision) {
+      let contours = [];
+      let current = [];
+      let prev = null;
+      let startPoint = null;
+
+      for (const cmd of commands) {
+        if (cmd.type === "M") {
+          if (current.length > 0) {
+            contours.push(current);
+          }
+          current = [];
+          const p = { x: cmd.x, y: cmd.y };
+          current.push(p);
+          prev = p;
+          startPoint = p;
+        }
+
+        else if (cmd.type === "L") {
+          const next = { x: cmd.x, y: cmd.y };
+          sampleLine(current, prev, next, precision);
+          prev = next;
+        }
+
+        else if (cmd.type === "Q") {
+          const p0 = prev;
+          const p1 = { x: cmd.x1, y: cmd.y1 };
+          const p2 = { x: cmd.x, y: cmd.y };
+          sampleQuadratic(current, p0, p1, p2, precision);
+          prev = p2;
+        }
+
+        else if (cmd.type === "C") {
+          const p0 = prev;
+          const p1 = { x: cmd.x1, y: cmd.y1 };
+          const p2 = { x: cmd.x2, y: cmd.y2 };
+          const p3 = { x: cmd.x, y: cmd.y };
+          sampleCubic(current, p0, p1, p2, p3, precision);
+          prev = p3;
+        }
+
+        else if (cmd.type === "Z") {
+          if (startPoint && prev) {
+            sampleLine(current, prev, startPoint, precision);
+          }
+          if (current.length > 0) {
+            contours.push(current);
+          }
+          current = [];
+          prev = null;
+          startPoint = null;
+        }
+      }
+
+      if (current.length > 0) {
+        contours.push(current);
+      }
+
+      return contours;
+    }
+
+    function redistributeContoursByDensity(denseContours, totalNodes) {
+      const result = [];
+      const perContourLengths = denseContours.map(getPolylineLength);
+      const totalLength = perContourLengths.reduce((a, b) => a + b, 0);
+
+      for (let i = 0; i < denseContours.length; i++) {
+        const contour = denseContours[i];
+        const len = perContourLengths[i];
+
+        let nodesForContour = Math.max(
+          3,
+          Math.round((len / totalLength) * totalNodes)
+        );
+
+        result.push(resampleClosedContour(contour, nodesForContour));
+      }
+
+      return result;
+    }
+
+    function resampleClosedContour(points, count) {
+      if (points.length < 2) return points.slice();
+
+      const cumulative = [0];
+      let total = 0;
+
+      for (let i = 1; i < points.length; i++) {
+        total += dist(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+        cumulative.push(total);
+      }
+
+      const out = [];
+
+      for (let i = 0; i < count; i++) {
+        const target = (i / count) * total;
+        out.push(pointAtLength(points, cumulative, target));
+      }
+
+      return out;
+    }
+
+    function pointAtLength(points, cumulative, target) {
+      for (let i = 1; i < cumulative.length; i++) {
+        if (target <= cumulative[i]) {
+          const segStart = cumulative[i - 1];
+          const segEnd = cumulative[i];
+          const segLen = segEnd - segStart || 1;
+          const t = (target - segStart) / segLen;
+
+          return {
+            x: lerp(points[i - 1].x, points[i].x, t),
+            y: lerp(points[i - 1].y, points[i].y, t)
+          };
+        }
+      }
+
+      return { x: points[points.length - 1].x, y: points[points.length - 1].y };
+    }
+
+    function getPolylineLength(points) {
+      let len = 0;
+      for (let i = 1; i < points.length; i++) {
+        len += dist(points[i - 1].x, points[i - 1].y, points[i].x, points[i].y);
+      }
+      return len;
+    }
+
+    function sampleLine(arr, a, b, precision) {
+      const steps = Math.max(2, Math.floor(precision * dist(a.x, a.y, b.x, b.y) / 300));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        arr.push({
+          x: lerp(a.x, b.x, t),
+          y: lerp(a.y, b.y, t)
+        });
+      }
+    }
+
+    function sampleQuadratic(arr, p0, p1, p2, precision) {
+      const steps = Math.max(8, Math.floor(precision / 2));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const x =
+          Math.pow(1 - t, 2) * p0.x +
+          2 * (1 - t) * t * p1.x +
+          Math.pow(t, 2) * p2.x;
+        const y =
+          Math.pow(1 - t, 2) * p0.y +
+          2 * (1 - t) * t * p1.y +
+          Math.pow(t, 2) * p2.y;
+        arr.push({ x, y });
+      }
+    }
+
+    function sampleCubic(arr, p0, p1, p2, p3, precision) {
+      const steps = Math.max(12, precision);
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const x =
+          Math.pow(1 - t, 3) * p0.x +
+          3 * Math.pow(1 - t, 2) * t * p1.x +
+          3 * (1 - t) * Math.pow(t, 2) * p2.x +
+          Math.pow(t, 3) * p3.x;
+        const y =
+          Math.pow(1 - t, 3) * p0.y +
+          3 * Math.pow(1 - t, 2) * t * p1.y +
+          3 * (1 - t) * Math.pow(t, 2) * p2.y +
+          Math.pow(t, 3) * p3.y;
+        arr.push({ x, y });
+      }
+    }
+
+    function getValue(id) {
+      return document.getElementById(id).value;
+    }
+
+    function getNum(id) {
+      return Number(document.getElementById(id).value);
+    }
+
+    function getChecked(id) {
+      return document.getElementById(id).checked;
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+      rebuildGeometry();
+      redraw();
+    }
+  </script>
+</body>
+</html>

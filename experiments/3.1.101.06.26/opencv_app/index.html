@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenCV Layers App</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#101010;--bg2:#181818;--bg3:#222;--bg4:#2a2a2a;
+  --white:#f2f2f2;--grey:#cfcfcf;--dim:#888;--border:rgba(255,255,255,0.08);
+  --mono:'DM Mono',monospace;
+}
+html,body{background:var(--bg);color:var(--white);font-family:var(--mono);height:100%;overflow:hidden;}
+button{font-family:var(--mono);cursor:pointer;border:none;font-size:11px;letter-spacing:.04em;}
+select,input[type=range]{font-family:var(--mono);font-size:11px;}
+select{background:var(--bg4);color:var(--white);border:1px solid var(--border);padding:5px 8px;outline:none;cursor:pointer;}
+select:focus{border-color:rgba(255,255,255,.25);}
+label{font-size:10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;}
+
+#app{display:grid;grid-template-rows:auto auto 1fr;height:100vh;}
+
+#toolbar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.btn-light{background:var(--white);color:#111;padding:5px 13px;border-radius:2px;transition:background .15s;}
+.btn-light:hover{background:#ddd;}
+.btn-dark{background:var(--bg4);color:var(--white);padding:5px 13px;border-radius:2px;transition:background .15s;}
+.btn-dark:hover{background:#3a3a3a;}
+.btn-dark:disabled{opacity:.3;cursor:default;pointer-events:none;}
+
+#controls{display:flex;align-items:flex-start;gap:18px;padding:8px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.ctrl{display:flex;flex-direction:column;gap:3px;}
+.ctrl label{margin-bottom:1px;}
+.ctrl select{width:110px;}
+.ctrl-row{display:flex;align-items:center;gap:6px;}
+.ctrl-row input[type=range]{width:120px;accent-color:var(--white);}
+.cv{font-size:10px;color:var(--dim);min-width:28px;}
+
+#main{display:grid;grid-template-columns:1fr 300px;overflow:hidden;}
+
+#canvas-wrap{position:relative;background:var(--bg3);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#cv{max-width:100%;max-height:100%;display:block;}
+
+#drop-msg{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;}
+#drop-msg.hidden{display:none;}
+.di{font-size:28px;color:var(--dim);}
+.dl{font-size:10px;color:var(--dim);letter-spacing:.06em;}
+
+#loading{display:none;position:absolute;inset:0;background:rgba(16,16,16,.88);align-items:center;justify-content:center;flex-direction:column;gap:8px;z-index:10;}
+#loading.show{display:flex;}
+.spin{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--white);border-radius:50%;animation:sp .7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg);}}
+.ll{font-size:10px;color:var(--dim);letter-spacing:.06em;}
+
+#sidebar{background:var(--bg2);border-left:1px solid var(--border);display:grid;grid-template-rows:auto 1fr auto auto auto;}
+.ss{padding:10px 13px;border-bottom:1px solid var(--border);}
+.sl{font-size:9px;color:var(--dim);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;}
+#ocr-out{background:transparent;color:var(--white);font-family:var(--mono);font-size:11px;line-height:1.7;padding:10px 13px;border:none;outline:none;resize:none;overflow-y:auto;}
+#st{font-size:11px;color:var(--grey);line-height:1.6;padding:10px 13px;}
+#save-row{display:flex;gap:6px;padding:8px 13px;border-top:1px solid var(--border);}
+#save-row button{flex:1;}
+.hint{font-size:9px;color:var(--dim);line-height:1.7;padding:8px 13px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="toolbar">
+    <label for="fi" class="btn-light" style="display:inline-block;cursor:pointer;">Load image</label>
+    <input id="fi" type="file" accept="image/*" style="display:none">
+    <button class="btn-dark" id="btn-run" disabled>Run layer</button>
+    <select id="layer">
+      <option value="decode">decode</option>
+      <option value="obscure">obscure</option>
+      <option value="lines">lines</option>
+      <option value="boxes">boxes</option>
+      <option value="letters">letters</option>
+      <option value="outline">outline</option>
+      <option value="merge">merge</option>
+      <option value="svg">svg</option>
+    </select>
+    <button class="btn-dark" id="btn-png" disabled>Save PNG</button>
+    <button class="btn-dark" id="btn-svg" disabled>Save SVG</button>
+  </div>
+
+  <div id="controls">
+    <div class="ctrl">
+      <label>Obscure mode</label>
+      <select id="omode"><option value="black">black</option><option value="blur">blur</option><option value="pixel">pixel</option></select>
+    </div>
+    <div class="ctrl">
+      <label>Confidence</label>
+      <div class="ctrl-row"><input type="range" id="conf" min="0" max="100" value="10"><span class="cv" id="cv-conf">10</span></div>
+    </div>
+    <div class="ctrl">
+      <label>Line kernel</label>
+      <div class="ctrl-row"><input type="range" id="lk" min="5" max="81" step="2" value="31"><span class="cv" id="cv-lk">31</span></div>
+    </div>
+    <div class="ctrl">
+      <label>Line min area</label>
+      <div class="ctrl-row"><input type="range" id="lma" min="50" max="3000" value="500"><span class="cv" id="cv-lma">500</span></div>
+    </div>
+    <div class="ctrl">
+      <label>Letter min area</label>
+      <div class="ctrl-row"><input type="range" id="ltma" min="5" max="500" value="20"><span class="cv" id="cv-ltma">20</span></div>
+    </div>
+    <div class="ctrl">
+      <label>Pixel block</label>
+      <div class="ctrl-row"><input type="range" id="pb" min="4" max="24" value="12"><span class="cv" id="cv-pb">12</span></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="canvas-wrap">
+      <canvas id="cv"></canvas>
+      <div id="drop-msg">
+        <div class="di">◈</div>
+        <div class="dl">Load an image to begin</div>
+      </div>
+      <div id="loading">
+        <div class="spin"></div>
+        <div class="ll" id="ll">Running OCR…</div>
+      </div>
+    </div>
+    <div id="sidebar">
+      <div class="ss"><div class="sl">OCR text</div></div>
+      <textarea id="ocr-out" readonly placeholder="OCR output will appear here…"></textarea>
+      <div class="ss" style="border-bottom:none;"><div class="sl">Status</div><div id="st">Load an image to begin.</div></div>
+      <div id="save-row">
+        <button class="btn-dark" id="btn-png2" disabled>Save PNG</button>
+        <button class="btn-dark" id="btn-svg2" disabled>Save SVG</button>
+      </div>
+      <div class="hint">Cmd/Ctrl+O load · +R run · +S save PNG · +Shift+S save SVG</div>
+    </div>
+  </div>
+
+</div>
+<script>
+const canvas = document.getElementById('cv');
+const ctx = canvas.getContext('2d');
+const fi = document.getElementById('fi');
+const layerSel = document.getElementById('layer');
+const ocrOut = document.getElementById('ocr-out');
+const stEl = document.getElementById('st');
+const dropMsg = document.getElementById('drop-msg');
+const loadingEl = document.getElementById('loading');
+const llEl = document.getElementById('ll');
+
+let origData = null;   // ImageData of original
+let origImg = null;    // HTMLImageElement
+let ocrCache = null;   // cached API OCR result
+let lastSvg = null;
+let stem = 'image';
+
+// sliders
+[['conf','cv-conf'],['lk','cv-lk'],['lma','cv-lma'],['ltma','cv-ltma'],['pb','cv-pb']].forEach(([id,ov])=>{
+  const el=document.getElementById(id), out=document.getElementById(ov);
+  el.addEventListener('input',()=>{out.textContent=el.value; ocrCache=null;});
+});
+
+const gv = id => parseInt(document.getElementById(id).value);
+const st = t => stEl.textContent = t;
+const showLoad = t => { llEl.textContent=t; loadingEl.classList.add('show'); };
+const hideLoad = () => loadingEl.classList.remove('show');
+
+// ── Load image ────────────────────────────────────────────────
+fi.addEventListener('change', e=>{ const f=e.target.files[0]; if(f) loadFile(f); });
+
+function loadFile(file){
+  stem = file.name.replace(/\.[^.]+$/,'');
+  const url = URL.createObjectURL(file);
+  origImg = new Image();
+  origImg.onload = () => {
+    canvas.width = origImg.width;
+    canvas.height = origImg.height;
+    ctx.drawImage(origImg,0,0);
+    origData = ctx.getImageData(0,0,canvas.width,canvas.height);
+    ocrCache = null; lastSvg = null;
+    dropMsg.classList.add('hidden');
+    document.getElementById('btn-run').disabled = false;
+    ocrOut.value = '';
+    st(`Loaded: ${file.name} (${origImg.width}×${origImg.height})`);
+    enableSave(false);
+    URL.revokeObjectURL(url);
+  };
+  origImg.src = url;
+}
+
+const canvasWrap = document.getElementById('canvas-wrap');
+canvasWrap.addEventListener('dragover', e=>e.preventDefault());
+canvasWrap.addEventListener('drop', e=>{
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if(f && f.type.startsWith('image/')) loadFile(f);
+});
+
+// ── OCR via Anthropic API ──────────────────────────────────────
+// Only used for decode and boxes layers.
+// We send the ORIGINAL image and ask for per-word bounding boxes.
+async function getOCR(){
+  if(ocrCache) return ocrCache;
+  showLoad('Running OCR…');
+
+  // draw original to a temp canvas at full res, convert to base64
+  const tmp = document.createElement('canvas');
+  tmp.width = origImg.width; tmp.height = origImg.height;
+  tmp.getContext('2d').drawImage(origImg,0,0);
+  const b64 = tmp.toDataURL('image/jpeg',0.95).split(',')[1];
+  const W = origImg.width, H = origImg.height;
+  const conf = gv('conf');
+
+  const prompt = `You are an OCR engine. Analyze this image and detect all readable text regions.
+
+Image size: ${W}×${H} pixels.
+Confidence threshold: ${conf} (0-100 scale).
+
+Return ONLY valid JSON, no markdown, no explanation:
+{
+  "words": [
+    {"text": "word", "conf": 85, "x": 120, "y": 45, "w": 60, "h": 20}
+  ]
+}
+
+Rules:
+- x,y = top-left corner of bounding box in pixels (integers)
+- w,h = width and height in pixels (integers)  
+- conf = your confidence 0-100 for this word being real text
+- Only include words with conf >= ${conf}
+- Include ALL visible text: printed, handwritten, degraded, partial
+- Be as precise as possible with bounding box coordinates
+- If no text found, return {"words": []}`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:4096,
+        messages:[{
+          role:'user',
+          content:[
+            {type:'image', source:{type:'base64', media_type:'image/jpeg', data:b64}},
+            {type:'text', text:prompt}
+          ]
+        }]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    const clean = raw.replace(/```json|```/g,'').trim();
+    ocrCache = JSON.parse(clean);
+  } catch(e){
+    ocrCache = {words:[]};
+    st('OCR error: '+e.message);
+  }
+  hideLoad();
+  return ocrCache;
+}
+
+// ── Run layer ─────────────────────────────────────────────────
+document.getElementById('btn-run').addEventListener('click', runLayer);
+
+async function runLayer(){
+  if(!origData){ st('Load an image first.'); return; }
+  const layer = layerSel.value;
+  st(`Running: ${layer}…`);
+  switch(layer){
+    case 'decode':  await layerDecode();  break;
+    case 'obscure': await layerObscure(); break;
+    case 'lines':        layerLines();    break;
+    case 'boxes':   await layerBoxes();   break;
+    case 'letters':      layerLetters();  break;
+    case 'outline':      layerOutline();  break;
+    case 'merge':        layerMerge();    break;
+    case 'svg':          layerSVG();      break;
+  }
+  enableSave(true);
+}
+
+// decode: show original + OCR text in sidebar
+async function layerDecode(){
+  putOrig();
+  const ocr = await getOCR();
+  const words = (ocr.words||[]);
+  ocrOut.value = words.length ? words.map(w=>w.text).join(' ') : 'No text recognized.';
+  st(`Decode. Words found: ${words.length}`);
+}
+
+// obscure: black/blur/pixel over OCR bounding boxes
+async function layerObscure(){
+  putOrig();
+  const ocr = await getOCR();
+  const mode = document.getElementById('omode').value;
+  const block = gv('pb');
+  const boxes = ocr.words||[];
+  boxes.forEach(b=>{
+    const {x,y,w,h} = b;
+    if(w<=0||h<=0) return;
+    if(mode==='black'){
+      ctx.fillStyle='black';
+      ctx.fillRect(x,y,w,h);
+    } else if(mode==='blur'){
+      // pixelate as blur approximation in canvas
+      const tmp=document.createElement('canvas'); tmp.width=w; tmp.height=h;
+      const tc=tmp.getContext('2d');
+      tc.drawImage(canvas,x,y,w,h,0,0,w,h);
+      const bsz=Math.max(2,Math.floor(Math.min(w,h)/4));
+      const t2=document.createElement('canvas'); t2.width=bsz; t2.height=bsz;
+      t2.getContext('2d').drawImage(tmp,0,0,bsz,bsz);
+      ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(t2,0,0,bsz,bsz,x,y,w,h);
+    } else if(mode==='pixel'){
+      const pw=Math.max(1,Math.floor(w/block)), ph=Math.max(1,Math.floor(h/block));
+      const tmp=document.createElement('canvas'); tmp.width=w; tmp.height=h;
+      tmp.getContext('2d').drawImage(canvas,x,y,w,h,0,0,w,h);
+      const t2=document.createElement('canvas'); t2.width=pw; t2.height=ph;
+      t2.getContext('2d').drawImage(tmp,0,0,pw,ph);
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(t2,0,0,pw,ph,x,y,w,h);
+      ctx.imageSmoothingEnabled=true;
+    }
+  });
+  st(`Obscure (${mode}). Boxes: ${boxes.length}`);
+}
+
+// lines: adaptive threshold + horizontal dilation → bounding rects in blue
+function layerLines(){
+  putOrig();
+  const gray = toGray(origData);
+  const W=canvas.width, H=canvas.height;
+  const bin = adaptiveThresh(gray,W,H,true);
+  const lk = gv('lk'); const lma = gv('lma');
+  const dil = dilate(bin,W,H,lk,5);
+  const conts = connectedComponents(dil,W,H);
+  ctx.strokeStyle='rgb(0,0,255)'; ctx.lineWidth=2;
+  let n=0;
+  conts.forEach(c=>{ if(c.area<lma) return; ctx.strokeRect(c.x,c.y,c.w,c.h); n++; });
+  st(`Lines. Blocks found: ${n}`);
+}
+
+// boxes: OCR bounding boxes in green
+async function layerBoxes(){
+  putOrig();
+  const ocr = await getOCR();
+  const boxes = ocr.words||[];
+  ctx.strokeStyle='rgb(0,255,0)'; ctx.lineWidth=2;
+  boxes.forEach(b=>ctx.strokeRect(b.x,b.y,b.w,b.h));
+  ocrOut.value = boxes.map(b=>`${b.text} (${b.conf}%)`).join('\n');
+  st(`Boxes. Found: ${boxes.length}`);
+}
+
+// letters: Otsu threshold → small contours in magenta
+function layerLetters(){
+  putOrig();
+  const gray = toGray(origData);
+  const W=canvas.width, H=canvas.height;
+  const bin = otsuThresh(gray,W,H);
+  const ltma = gv('ltma');
+  const conts = connectedComponents(bin,W,H);
+  ctx.strokeStyle='rgb(255,0,255)'; ctx.lineWidth=2;
+  let n=0;
+  conts.forEach(c=>{ if(c.area<ltma) return; ctx.strokeRect(c.x,c.y,c.w,c.h); n++; });
+  st(`Letters. Contours: ${n}`);
+}
+
+// outline: white contours on black
+function layerOutline(){
+  const W=canvas.width, H=canvas.height;
+  ctx.fillStyle='black'; ctx.fillRect(0,0,W,H);
+  const gray = toGray(origData);
+  const bin = adaptiveThresh(gray,W,H,true);
+  const lk=gv('lk'), lma=gv('lma');
+  const dil = dilate(bin,W,H,lk,5);
+  const conts = connectedComponents(dil,W,H);
+  ctx.strokeStyle='white'; ctx.lineWidth=2;
+  let n=0;
+  conts.forEach(c=>{ if(c.area<lma) return; ctx.strokeRect(c.x,c.y,c.w,c.h); n++; });
+  st(`Outline. Contours: ${n}`);
+}
+
+// merge: dilate letters into binary mass
+function layerMerge(){
+  const W=canvas.width, H=canvas.height;
+  const gray = toGray(origData);
+  const bin = otsuThresh(gray,W,H);
+  const lk=gv('lk');
+  const merged = dilate(bin,W,H,lk,7);
+  const id = ctx.createImageData(W,H);
+  for(let i=0;i<merged.length;i++){
+    const v=merged[i]>0?255:0;
+    id.data[i*4]=v; id.data[i*4+1]=v; id.data[i*4+2]=v; id.data[i*4+3]=255;
+  }
+  ctx.putImageData(id,0,0);
+  st('Merge. Text merged into binary mass.');
+}
+
+// svg: outline layer → SVG rects
+function layerSVG(){
+  const W=canvas.width, H=canvas.height;
+  ctx.fillStyle='black'; ctx.fillRect(0,0,W,H);
+  const gray = toGray(origData);
+  const bin = adaptiveThresh(gray,W,H,true);
+  const lk=gv('lk'), lma=gv('lma');
+  const dil = dilate(bin,W,H,lk,5);
+  const conts = connectedComponents(dil,W,H);
+  const parts=[
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`,
+    `<rect width="100%" height="100%" fill="white"/>`
+  ];
+  ctx.strokeStyle='white'; ctx.lineWidth=2;
+  let n=0;
+  conts.forEach(c=>{
+    if(c.area<lma) return;
+    parts.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="none" stroke="black" stroke-width="1"/>`);
+    ctx.strokeRect(c.x,c.y,c.w,c.h); n++;
+  });
+  parts.push('</svg>');
+  lastSvg = parts.join('\n');
+  document.getElementById('btn-svg').disabled=false;
+  document.getElementById('btn-svg2').disabled=false;
+  st(`SVG. Contours: ${n}`);
+}
+
+// ── Image processing ──────────────────────────────────────────
+function putOrig(){ ctx.putImageData(origData,0,0); }
+
+function toGray(id){
+  const d=id.data, n=id.width*id.height, out=new Uint8Array(n);
+  for(let i=0;i<n;i++){ const p=i*4; out[i]=0.299*d[p]+0.587*d[p+1]+0.114*d[p+2]|0; }
+  return out;
+}
+
+function boxBlur(gray,W,H,r){
+  const out=new Uint8Array(gray.length);
+  const tmp=new Uint8Array(gray.length);
+  // horizontal
+  for(let y=0;y<H;y++){
+    let s=0;
+    for(let x=0;x<r;x++) s+=gray[y*W+x];
+    for(let x=0;x<W;x++){
+      if(x+r<W) s+=gray[y*W+x+r];
+      if(x-r-1>=0) s-=gray[y*W+x-r-1];
+      tmp[y*W+x]=s/(Math.min(x+r,W-1)-Math.max(x-r,0)+1)|0;
+    }
+  }
+  // vertical
+  for(let x=0;x<W;x++){
+    let s=0;
+    for(let y=0;y<r;y++) s+=tmp[y*W+x];
+    for(let y=0;y<H;y++){
+      if(y+r<H) s+=tmp[(y+r)*W+x];
+      if(y-r-1>=0) s-=tmp[(y-r-1)*W+x];
+      out[y*W+x]=s/(Math.min(y+r,H-1)-Math.max(y-r,0)+1)|0;
+    }
+  }
+  return out;
+}
+
+function adaptiveThresh(gray,W,H,invert=false){
+  const blur=boxBlur(gray,W,H,15);
+  const out=new Uint8Array(gray.length);
+  for(let i=0;i<gray.length;i++){
+    const v=invert?(gray[i]<blur[i]-10?255:0):(gray[i]>blur[i]-10?255:0);
+    out[i]=v;
+  }
+  return out;
+}
+
+function otsuThresh(gray,W,H){
+  const hist=new Int32Array(256);
+  gray.forEach(v=>hist[v]++);
+  const n=gray.length;
+  let sum=0; for(let i=0;i<256;i++) sum+=i*hist[i];
+  let sb=0,wb=0,mx=0,thr=0;
+  for(let i=0;i<256;i++){
+    wb+=hist[i]; if(!wb) continue;
+    const wf=n-wb; if(!wf) break;
+    sb+=i*hist[i];
+    const mb=sb/wb, mf=(sum-sb)/wf;
+    const v=wb*wf*(mb-mf)**2;
+    if(v>mx){mx=v;thr=i;}
+  }
+  const out=new Uint8Array(gray.length);
+  for(let i=0;i<gray.length;i++) out[i]=gray[i]<thr?255:0;
+  return out;
+}
+
+function dilate(bin,W,H,kw,kh){
+  const out=new Uint8Array(bin.length);
+  const hw=kw>>1, hh=kh>>1;
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    let hit=false;
+    for(let ky=-hh;ky<=hh&&!hit;ky++) for(let kx=-hw;kx<=hw&&!hit;kx++){
+      const nx=x+kx,ny=y+ky;
+      if(nx>=0&&nx<W&&ny>=0&&ny<H&&bin[ny*W+nx]) hit=true;
+    }
+    out[y*W+x]=hit?255:0;
+  }
+  return out;
+}
+
+function connectedComponents(bin,W,H){
+  const vis=new Uint8Array(bin.length), res=[];
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    if(!bin[y*W+x]||vis[y*W+x]) continue;
+    let x0=x,y0=y,x1=x,y1=y;
+    const stk=[y*W+x]; vis[y*W+x]=1;
+    while(stk.length){
+      const i=stk.pop(), cx=i%W, cy=i/W|0;
+      if(cx<x0)x0=cx; if(cx>x1)x1=cx;
+      if(cy<y0)y0=cy; if(cy>y1)y1=cy;
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const nx=cx+dx,ny=cy+dy;
+        if(nx>=0&&nx<W&&ny>=0&&ny<H){
+          const ni=ny*W+nx;
+          if(bin[ni]&&!vis[ni]){vis[ni]=1;stk.push(ni);}
+        }
+      }
+    }
+    const w=x1-x0+1,h=y1-y0+1;
+    res.push({x:x0,y:y0,w,h,area:w*h});
+  }
+  return res;
+}
+
+// ── Save ──────────────────────────────────────────────────────
+function enableSave(v){
+  ['btn-png','btn-png2'].forEach(id=>document.getElementById(id).disabled=!v);
+}
+
+function savePNG(){
+  const a=document.createElement('a');
+  a.href=canvas.toDataURL('image/png');
+  a.download=`${stem}_${layerSel.value}_${Date.now()}.png`;
+  a.click(); st('PNG saved.');
+}
+function saveSVG(){
+  if(!lastSvg){st('Run SVG layer first.');return;}
+  const blob=new Blob([lastSvg],{type:'image/svg+xml'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`${stem}_outline_${Date.now()}.svg`;
+  a.click(); st('SVG saved.');
+}
+
+['btn-png','btn-png2'].forEach(id=>document.getElementById(id).addEventListener('click',savePNG));
+['btn-svg','btn-svg2'].forEach(id=>document.getElementById(id).addEventListener('click',saveSVG));
+
+// ── Keyboard shortcuts ────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)) return;
+  if(e.key==='o'){e.preventDefault();fi.click();}
+  if(e.key==='r'){e.preventDefault();if(!origData)return;runLayer();}
+  if(e.key==='s'&&!e.shiftKey){e.preventDefault();savePNG();}
+  if(e.key==='S'){e.preventDefault();saveSVG();}
+});
+</script>
+</body>
+</html>

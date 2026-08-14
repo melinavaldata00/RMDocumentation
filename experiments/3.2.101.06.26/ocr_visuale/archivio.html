@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>machine reading</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#ffffff;color:#000000;font-family:'DM Mono',monospace;}
+nav{position:sticky;top:0;z-index:100;background:#ffffff;border-bottom:1px solid #e0e0e0;
+  padding:12px 40px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.nav-t{font-size:11px;font-weight:300;color:#888;letter-spacing:0.12em;text-transform:uppercase;}
+.nav-t strong{color:#000;font-weight:400;}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap;}
+.nl{font-size:10px;padding:3px 10px;border:1px solid #e0e0e0;border-radius:2px;
+  color:#888;cursor:pointer;background:none;transition:all 0.15s;}
+.nl:hover{border-color:#000;color:#000;}
+.intro{padding:72px 40px 52px;max-width:660px;}
+.intro-lbl{font-size:10px;color:#bbb;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:14px;}
+.intro-title{font-size:28px;font-weight:300;line-height:1.2;margin-bottom:18px;letter-spacing:-0.01em;color:#000;}
+.intro-body{font-size:12px;color:#555;line-height:1.9;font-weight:300;}
+.intro-body em{font-style:italic;}
+.exp{border-top:1px solid #e0e0e0;padding:56px 40px;}
+.exp-hdr{display:grid;grid-template-columns:220px 1fr;gap:40px;margin-bottom:36px;align-items:start;}
+@media(max-width:680px){.exp-hdr{grid-template-columns:1fr;gap:16px;}}
+.exp-num{font-size:10px;color:#bbb;letter-spacing:0.1em;margin-bottom:6px;}
+.exp-title{font-size:18px;font-weight:300;line-height:1.2;margin-bottom:4px;color:#000;}
+.exp-sub{font-size:11px;color:#888;font-style:italic;}
+.exp-desc{font-size:12px;color:#555;line-height:1.9;font-weight:300;}
+.exp-desc .mark{color:#c8441a;}
+.exp-desc em{font-style:italic;}
+.sequences{display:flex;flex-direction:column;gap:24px;}
+.sb-name{font-size:10px;color:#bbb;letter-spacing:0.04em;margin-bottom:6px;}
+.seq{display:flex;gap:4px;overflow-x:auto;align-items:flex-end;padding-bottom:6px;}
+.seq::-webkit-scrollbar{height:2px;}
+.seq::-webkit-scrollbar-thumb{background:#e0e0e0;}
+.si{height:90px;width:auto;flex-shrink:0;border:1px solid #e0e0e0;border-radius:1px;
+  cursor:pointer;transition:opacity 0.15s,border-color 0.15s;object-fit:contain;background:#fff;}
+.si:hover{border-color:#888;}
+.si.diss{border-color:#c8441a;}
+.si.after{opacity:0.2;}
+.arr{font-size:10px;color:#ccc;align-self:center;flex-shrink:0;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.gi-name{font-size:9px;color:#bbb;margin-bottom:4px;letter-spacing:0.04em;}
+.gi-img{width:100%;border:1px solid #e0e0e0;border-radius:1px;cursor:pointer;
+  display:block;transition:border-color 0.15s;}
+.gi-img:hover{border-color:#888;}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;
+  padding-top:12px;border-top:1px solid #e0e0e0;}
+.li{display:flex;align-items:center;gap:6px;font-size:10px;color:#bbb;}
+.ld{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.lb{display:none;position:fixed;inset:0;background:#fff;z-index:1000;flex-direction:column;}
+.lb.open{display:flex;}
+.lb-top{flex-shrink:0;height:44px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e0e0e0;}
+.lb-counter{font-size:10px;color:#bbb;letter-spacing:0.06em;}
+.lb-close{font-size:11px;color:#888;cursor:pointer;background:none;border:none;letter-spacing:0.06em;}
+.lb-close:hover{color:#000;}
+.lb-center{flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:20px 60px;min-height:0;}
+.lb-center img{max-width:100%;max-height:100%;object-fit:contain;display:block;}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);font-size:28px;color:#ccc;cursor:pointer;background:none;border:none;padding:12px;transition:color 0.15s;user-select:none;line-height:1;}
+.lb-nav:hover{color:#000;}
+.lb-nav:disabled{opacity:0.12;cursor:default;}
+.lb-prev{left:0;}
+.lb-next{right:0;}
+.lb-bottom{flex-shrink:0;height:76px;padding:8px 16px;border-top:1px solid #e0e0e0;display:flex;gap:4px;overflow-x:auto;align-items:center;}
+.lb-bottom::-webkit-scrollbar{height:2px;}
+.lb-bottom::-webkit-scrollbar-thumb{background:#e0e0e0;}
+.lb-thumb{height:52px;width:auto;flex-shrink:0;border:1px solid #e0e0e0;border-radius:1px;cursor:pointer;opacity:0.35;transition:opacity 0.15s,border-color 0.15s;object-fit:contain;background:#fff;}
+.lb-thumb:hover{opacity:0.7;}
+.lb-thumb.active{opacity:1;border-color:#000;}
+footer{border-top:1px solid #e0e0e0;padding:28px 40px;
+  font-size:10px;color:#bbb;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-t"><strong>machine reading</strong> &mdash; visual archive</div>
+  <div class="nav-links">
+    <button class="nl" onclick="goTo('contour_loop')">contour loop</button>
+    <button class="nl" onclick="goTo('dissolution')">dissolution</button>
+    <button class="nl" onclick="goTo('gestural_flow')">gestural flow</button>
+    <button class="nl" onclick="goTo('fourier')">fourier</button>
+  </div>
+</nav>
+<div class="intro">
+  <div class="intro-lbl">thesis research &mdash; 2026</div>
+  <div class="intro-title">How does a machine read writing?</div>
+  <div class="intro-body">
+    This archive documents a series of experiments applying computer vision and OCR analysis 
+    to different types of writing: printed text, asemic writing, typographic overlays, digitally degraded text.<br><br>
+    Each experiment approaches the same question from a different angle: 
+    not what the machine reads, but <em>how</em> it reads &mdash; and where it fails.<br><br>
+    The machine does not understand writing. It recognises patterns. 
+    These experiments make that distinction visible.
+  </div>
+</div>
+<div class="exp" id="contour_loop">
+<div class="exp-hdr">
+<div><div class="exp-num">experiment 01</div><div class="exp-title">Contour Loop</div><div class="exp-sub">How the machine redraws what it sees</div></div>
+<div class="exp-desc">Each iteration, the machine extracts the outlines of the shapes it perceives 
+in the image — then redraws them as pure lines on a white surface. 
+The result is fed back into the same process. Over 10 iterations, the original writing dissolves: 
+not because it is erased, but because the machine keeps reading its own misreadings. 
+The <span class='mark'>marked iteration</span> indicates the dissolution point — 
+the moment OCR confidence drops below 10%.</div>
+</div>
+<div class="sequences">
+<div><div class="sb-name">02</div><div class="seq">
+<img class="si" src="loop_contorni/02/iter_00.jpg" loading="lazy" onclick="openLB('g1',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/02/iter_01.jpg" loading="lazy" onclick="openLB('g1',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/02/iter_02.jpg" loading="lazy" onclick="openLB('g1',2)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/02/iter_03.jpg" loading="lazy" onclick="openLB('g1',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/02/iter_04.jpg" loading="lazy" onclick="openLB('g1',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/02/iter_05.jpg" loading="lazy" onclick="openLB('g1',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/02/iter_06.jpg" loading="lazy" onclick="openLB('g1',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/02/iter_07.jpg" loading="lazy" onclick="openLB('g1',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/02/iter_08.jpg" loading="lazy" onclick="openLB('g1',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/02/iter_09.jpg" loading="lazy" onclick="openLB('g1',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/02/iter_10.jpg" loading="lazy" onclick="openLB('g1',10)">
+</div></div>
+<div><div class="sb-name">03</div><div class="seq">
+<img class="si" src="loop_contorni/03/iter_00.jpg" loading="lazy" onclick="openLB('g2',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/03/iter_01.jpg" loading="lazy" onclick="openLB('g2',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/03/iter_02.jpg" loading="lazy" onclick="openLB('g2',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/03/iter_03.jpg" loading="lazy" onclick="openLB('g2',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/03/iter_04.jpg" loading="lazy" onclick="openLB('g2',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/03/iter_05.jpg" loading="lazy" onclick="openLB('g2',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/03/iter_06.jpg" loading="lazy" onclick="openLB('g2',6)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/03/iter_07.jpg" loading="lazy" onclick="openLB('g2',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/03/iter_08.jpg" loading="lazy" onclick="openLB('g2',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/03/iter_09.jpg" loading="lazy" onclick="openLB('g2',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/03/iter_10.jpg" loading="lazy" onclick="openLB('g2',10)">
+</div></div>
+<div><div class="sb-name">04</div><div class="seq">
+<img class="si" src="loop_contorni/04/iter_00.jpg" loading="lazy" onclick="openLB('g3',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/04/iter_01.jpg" loading="lazy" onclick="openLB('g3',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_02.jpg" loading="lazy" onclick="openLB('g3',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_03.jpg" loading="lazy" onclick="openLB('g3',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_04.jpg" loading="lazy" onclick="openLB('g3',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_05.jpg" loading="lazy" onclick="openLB('g3',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_06.jpg" loading="lazy" onclick="openLB('g3',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_07.jpg" loading="lazy" onclick="openLB('g3',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_08.jpg" loading="lazy" onclick="openLB('g3',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_09.jpg" loading="lazy" onclick="openLB('g3',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/04/iter_10.jpg" loading="lazy" onclick="openLB('g3',10)">
+</div></div>
+<div><div class="sb-name">043e4bfdd77cd4f86d04766030cdfba1</div><div class="seq">
+<img class="si" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_00.jpg" loading="lazy" onclick="openLB('g4',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_01.jpg" loading="lazy" onclick="openLB('g4',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_02.jpg" loading="lazy" onclick="openLB('g4',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_03.jpg" loading="lazy" onclick="openLB('g4',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_04.jpg" loading="lazy" onclick="openLB('g4',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_05.jpg" loading="lazy" onclick="openLB('g4',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_06.jpg" loading="lazy" onclick="openLB('g4',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_07.jpg" loading="lazy" onclick="openLB('g4',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_08.jpg" loading="lazy" onclick="openLB('g4',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_09.jpg" loading="lazy" onclick="openLB('g4',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_10.jpg" loading="lazy" onclick="openLB('g4',10)">
+</div></div>
+<div><div class="sb-name">05</div><div class="seq">
+<img class="si" src="loop_contorni/05/iter_00.jpg" loading="lazy" onclick="openLB('g5',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/05/iter_01.jpg" loading="lazy" onclick="openLB('g5',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/05/iter_02.jpg" loading="lazy" onclick="openLB('g5',2)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/05/iter_03.jpg" loading="lazy" onclick="openLB('g5',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/05/iter_04.jpg" loading="lazy" onclick="openLB('g5',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/05/iter_05.jpg" loading="lazy" onclick="openLB('g5',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/05/iter_06.jpg" loading="lazy" onclick="openLB('g5',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/05/iter_07.jpg" loading="lazy" onclick="openLB('g5',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/05/iter_08.jpg" loading="lazy" onclick="openLB('g5',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/05/iter_09.jpg" loading="lazy" onclick="openLB('g5',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/05/iter_10.jpg" loading="lazy" onclick="openLB('g5',10)">
+</div></div>
+<div><div class="sb-name">07</div><div class="seq">
+<img class="si" src="loop_contorni/07/iter_00.jpg" loading="lazy" onclick="openLB('g6',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/07/iter_01.jpg" loading="lazy" onclick="openLB('g6',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/07/iter_02.jpg" loading="lazy" onclick="openLB('g6',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/07/iter_03.jpg" loading="lazy" onclick="openLB('g6',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/07/iter_04.jpg" loading="lazy" onclick="openLB('g6',4)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/07/iter_05.jpg" loading="lazy" onclick="openLB('g6',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/07/iter_06.jpg" loading="lazy" onclick="openLB('g6',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/07/iter_07.jpg" loading="lazy" onclick="openLB('g6',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/07/iter_08.jpg" loading="lazy" onclick="openLB('g6',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/07/iter_09.jpg" loading="lazy" onclick="openLB('g6',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/07/iter_10.jpg" loading="lazy" onclick="openLB('g6',10)">
+</div></div>
+<div><div class="sb-name">08</div><div class="seq">
+<img class="si" src="loop_contorni/08/iter_00.jpg" loading="lazy" onclick="openLB('g7',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/08/iter_01.jpg" loading="lazy" onclick="openLB('g7',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/08/iter_02.jpg" loading="lazy" onclick="openLB('g7',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/08/iter_03.jpg" loading="lazy" onclick="openLB('g7',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/08/iter_04.jpg" loading="lazy" onclick="openLB('g7',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/08/iter_05.jpg" loading="lazy" onclick="openLB('g7',5)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/08/iter_06.jpg" loading="lazy" onclick="openLB('g7',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/08/iter_07.jpg" loading="lazy" onclick="openLB('g7',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/08/iter_08.jpg" loading="lazy" onclick="openLB('g7',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/08/iter_09.jpg" loading="lazy" onclick="openLB('g7',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/08/iter_10.jpg" loading="lazy" onclick="openLB('g7',10)">
+</div></div>
+<div><div class="sb-name">09</div><div class="seq">
+<img class="si" src="loop_contorni/09/iter_00.jpg" loading="lazy" onclick="openLB('g8',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_01.jpg" loading="lazy" onclick="openLB('g8',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_02.jpg" loading="lazy" onclick="openLB('g8',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_03.jpg" loading="lazy" onclick="openLB('g8',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_04.jpg" loading="lazy" onclick="openLB('g8',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_05.jpg" loading="lazy" onclick="openLB('g8',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_06.jpg" loading="lazy" onclick="openLB('g8',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_07.jpg" loading="lazy" onclick="openLB('g8',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_08.jpg" loading="lazy" onclick="openLB('g8',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_09.jpg" loading="lazy" onclick="openLB('g8',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/09/iter_10.jpg" loading="lazy" onclick="openLB('g8',10)">
+</div></div>
+<div><div class="sb-name">10</div><div class="seq">
+<img class="si" src="loop_contorni/10/iter_00.jpg" loading="lazy" onclick="openLB('g9',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/10/iter_01.jpg" loading="lazy" onclick="openLB('g9',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_02.jpg" loading="lazy" onclick="openLB('g9',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_03.jpg" loading="lazy" onclick="openLB('g9',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_04.jpg" loading="lazy" onclick="openLB('g9',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_05.jpg" loading="lazy" onclick="openLB('g9',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_06.jpg" loading="lazy" onclick="openLB('g9',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_07.jpg" loading="lazy" onclick="openLB('g9',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_08.jpg" loading="lazy" onclick="openLB('g9',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_09.jpg" loading="lazy" onclick="openLB('g9',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/10/iter_10.jpg" loading="lazy" onclick="openLB('g9',10)">
+</div></div>
+<div><div class="sb-name">12</div><div class="seq">
+<img class="si" src="loop_contorni/12/iter_00.jpg" loading="lazy" onclick="openLB('g10',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_01.jpg" loading="lazy" onclick="openLB('g10',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_02.jpg" loading="lazy" onclick="openLB('g10',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_03.jpg" loading="lazy" onclick="openLB('g10',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_04.jpg" loading="lazy" onclick="openLB('g10',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_05.jpg" loading="lazy" onclick="openLB('g10',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_06.jpg" loading="lazy" onclick="openLB('g10',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_07.jpg" loading="lazy" onclick="openLB('g10',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_08.jpg" loading="lazy" onclick="openLB('g10',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_09.jpg" loading="lazy" onclick="openLB('g10',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/12/iter_10.jpg" loading="lazy" onclick="openLB('g10',10)">
+</div></div>
+<div><div class="sb-name">13</div><div class="seq">
+<img class="si" src="loop_contorni/13/iter_00.jpg" loading="lazy" onclick="openLB('g11',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/13/iter_01.jpg" loading="lazy" onclick="openLB('g11',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_02.jpg" loading="lazy" onclick="openLB('g11',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_03.jpg" loading="lazy" onclick="openLB('g11',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_04.jpg" loading="lazy" onclick="openLB('g11',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_05.jpg" loading="lazy" onclick="openLB('g11',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_06.jpg" loading="lazy" onclick="openLB('g11',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_07.jpg" loading="lazy" onclick="openLB('g11',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_08.jpg" loading="lazy" onclick="openLB('g11',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_09.jpg" loading="lazy" onclick="openLB('g11',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/13/iter_10.jpg" loading="lazy" onclick="openLB('g11',10)">
+</div></div>
+<div><div class="sb-name">133391bb51b8f2ce8576e286299670df</div><div class="seq">
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_00.jpg" loading="lazy" onclick="openLB('g12',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_01.jpg" loading="lazy" onclick="openLB('g12',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_02.jpg" loading="lazy" onclick="openLB('g12',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_03.jpg" loading="lazy" onclick="openLB('g12',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_04.jpg" loading="lazy" onclick="openLB('g12',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_05.jpg" loading="lazy" onclick="openLB('g12',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_06.jpg" loading="lazy" onclick="openLB('g12',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_07.jpg" loading="lazy" onclick="openLB('g12',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_08.jpg" loading="lazy" onclick="openLB('g12',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_09.jpg" loading="lazy" onclick="openLB('g12',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/133391bb51b8f2ce8576e286299670df/iter_10.jpg" loading="lazy" onclick="openLB('g12',10)">
+</div></div>
+<div><div class="sb-name">14</div><div class="seq">
+<img class="si" src="loop_contorni/14/iter_00.jpg" loading="lazy" onclick="openLB('g13',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_01.jpg" loading="lazy" onclick="openLB('g13',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_02.jpg" loading="lazy" onclick="openLB('g13',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_03.jpg" loading="lazy" onclick="openLB('g13',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_04.jpg" loading="lazy" onclick="openLB('g13',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_05.jpg" loading="lazy" onclick="openLB('g13',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_06.jpg" loading="lazy" onclick="openLB('g13',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_07.jpg" loading="lazy" onclick="openLB('g13',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_08.jpg" loading="lazy" onclick="openLB('g13',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_09.jpg" loading="lazy" onclick="openLB('g13',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/14/iter_10.jpg" loading="lazy" onclick="openLB('g13',10)">
+</div></div>
+<div><div class="sb-name">16</div><div class="seq">
+<img class="si" src="loop_contorni/16/iter_00.jpg" loading="lazy" onclick="openLB('g14',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/16/iter_01.jpg" loading="lazy" onclick="openLB('g14',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_02.jpg" loading="lazy" onclick="openLB('g14',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_03.jpg" loading="lazy" onclick="openLB('g14',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_04.jpg" loading="lazy" onclick="openLB('g14',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_05.jpg" loading="lazy" onclick="openLB('g14',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_06.jpg" loading="lazy" onclick="openLB('g14',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_07.jpg" loading="lazy" onclick="openLB('g14',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_08.jpg" loading="lazy" onclick="openLB('g14',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_09.jpg" loading="lazy" onclick="openLB('g14',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/16/iter_10.jpg" loading="lazy" onclick="openLB('g14',10)">
+</div></div>
+<div><div class="sb-name">2898c79dfc5b496183c4fdd606e67c94</div><div class="seq">
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_00.jpg" loading="lazy" onclick="openLB('g15',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_01.jpg" loading="lazy" onclick="openLB('g15',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_02.jpg" loading="lazy" onclick="openLB('g15',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_03.jpg" loading="lazy" onclick="openLB('g15',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_04.jpg" loading="lazy" onclick="openLB('g15',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_05.jpg" loading="lazy" onclick="openLB('g15',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_06.jpg" loading="lazy" onclick="openLB('g15',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_07.jpg" loading="lazy" onclick="openLB('g15',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_08.jpg" loading="lazy" onclick="openLB('g15',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_09.jpg" loading="lazy" onclick="openLB('g15',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_10.jpg" loading="lazy" onclick="openLB('g15',10)">
+</div></div>
+<div><div class="sb-name">6d61f38df0583d709b6859c95af4264d</div><div class="seq">
+<img class="si" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_00.jpg" loading="lazy" onclick="openLB('g16',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_01.jpg" loading="lazy" onclick="openLB('g16',1)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_02.jpg" loading="lazy" onclick="openLB('g16',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_03.jpg" loading="lazy" onclick="openLB('g16',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_04.jpg" loading="lazy" onclick="openLB('g16',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_05.jpg" loading="lazy" onclick="openLB('g16',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_06.jpg" loading="lazy" onclick="openLB('g16',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_07.jpg" loading="lazy" onclick="openLB('g16',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_08.jpg" loading="lazy" onclick="openLB('g16',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_09.jpg" loading="lazy" onclick="openLB('g16',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_10.jpg" loading="lazy" onclick="openLB('g16',10)">
+</div></div>
+<div><div class="sb-name">9b3d1aa45b7a2ed7c6c4b16522934999</div><div class="seq">
+<img class="si" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_00.jpg" loading="lazy" onclick="openLB('g17',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_01.jpg" loading="lazy" onclick="openLB('g17',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_02.jpg" loading="lazy" onclick="openLB('g17',2)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_03.jpg" loading="lazy" onclick="openLB('g17',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_04.jpg" loading="lazy" onclick="openLB('g17',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_05.jpg" loading="lazy" onclick="openLB('g17',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_06.jpg" loading="lazy" onclick="openLB('g17',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_07.jpg" loading="lazy" onclick="openLB('g17',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_08.jpg" loading="lazy" onclick="openLB('g17',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_09.jpg" loading="lazy" onclick="openLB('g17',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_10.jpg" loading="lazy" onclick="openLB('g17',10)">
+</div></div>
+<div><div class="sb-name">9cf20b3bb8fa7144b9fd95f75b971d35</div><div class="seq">
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_00.jpg" loading="lazy" onclick="openLB('g18',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_01.jpg" loading="lazy" onclick="openLB('g18',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_02.jpg" loading="lazy" onclick="openLB('g18',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_03.jpg" loading="lazy" onclick="openLB('g18',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_04.jpg" loading="lazy" onclick="openLB('g18',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_05.jpg" loading="lazy" onclick="openLB('g18',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_06.jpg" loading="lazy" onclick="openLB('g18',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_07.jpg" loading="lazy" onclick="openLB('g18',7)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_08.jpg" loading="lazy" onclick="openLB('g18',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_09.jpg" loading="lazy" onclick="openLB('g18',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_10.jpg" loading="lazy" onclick="openLB('g18',10)">
+</div></div>
+<div class="legend">
+  <div class="li"><div class="ld" style="background:#c8441a"></div>dissolution point &mdash; OCR confidence below 10%</div>
+  <div class="li"><div class="ld" style="background:#e0e0e0;border:1px solid #aaa"></div>post-dissolution &mdash; machine reads its own output</div>
+</div>
+</div>
+</div>
+<div class="exp" id="dissolution">
+<div class="exp-hdr">
+<div><div class="exp-num">experiment 02</div><div class="exp-title">Dissolution</div><div class="exp-sub">Measuring the moment of unreadability</div></div>
+<div class="exp-desc">The iterative process measured quantitatively. At each step, OCR confidence, 
+pixel density, and horizontal projection variance are recorded. 
+The dissolution point varies significantly across image types. 
+Visually complex images dissolve faster — not because they contain less writing, 
+but because their visual richness exceeds the statistical patterns the machine was trained to recognise.</div>
+</div>
+<div class="sequences">
+<div><div class="sb-name">02</div><div class="seq">
+<img class="si" src="dissoluzione/02/iter_00.jpg" loading="lazy" onclick="openLB('g19',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/02/iter_01.jpg" loading="lazy" onclick="openLB('g19',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/02/iter_02.jpg" loading="lazy" onclick="openLB('g19',2)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/02/iter_03.jpg" loading="lazy" onclick="openLB('g19',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_04.jpg" loading="lazy" onclick="openLB('g19',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_05.jpg" loading="lazy" onclick="openLB('g19',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_06.jpg" loading="lazy" onclick="openLB('g19',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_07.jpg" loading="lazy" onclick="openLB('g19',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_08.jpg" loading="lazy" onclick="openLB('g19',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_09.jpg" loading="lazy" onclick="openLB('g19',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_10.jpg" loading="lazy" onclick="openLB('g19',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_11.jpg" loading="lazy" onclick="openLB('g19',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_12.jpg" loading="lazy" onclick="openLB('g19',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_13.jpg" loading="lazy" onclick="openLB('g19',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_14.jpg" loading="lazy" onclick="openLB('g19',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/02/iter_15.jpg" loading="lazy" onclick="openLB('g19',15)">
+</div></div>
+<div><div class="sb-name">03</div><div class="seq">
+<img class="si" src="dissoluzione/03/iter_00.jpg" loading="lazy" onclick="openLB('g20',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/03/iter_01.jpg" loading="lazy" onclick="openLB('g20',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/03/iter_02.jpg" loading="lazy" onclick="openLB('g20',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/03/iter_03.jpg" loading="lazy" onclick="openLB('g20',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/03/iter_04.jpg" loading="lazy" onclick="openLB('g20',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/03/iter_05.jpg" loading="lazy" onclick="openLB('g20',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/03/iter_06.jpg" loading="lazy" onclick="openLB('g20',6)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/03/iter_07.jpg" loading="lazy" onclick="openLB('g20',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_08.jpg" loading="lazy" onclick="openLB('g20',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_09.jpg" loading="lazy" onclick="openLB('g20',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_10.jpg" loading="lazy" onclick="openLB('g20',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_11.jpg" loading="lazy" onclick="openLB('g20',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_12.jpg" loading="lazy" onclick="openLB('g20',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_13.jpg" loading="lazy" onclick="openLB('g20',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_14.jpg" loading="lazy" onclick="openLB('g20',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/03/iter_15.jpg" loading="lazy" onclick="openLB('g20',15)">
+</div></div>
+<div><div class="sb-name">04</div><div class="seq">
+<img class="si" src="dissoluzione/04/iter_00.jpg" loading="lazy" onclick="openLB('g21',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/04/iter_01.jpg" loading="lazy" onclick="openLB('g21',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_02.jpg" loading="lazy" onclick="openLB('g21',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_03.jpg" loading="lazy" onclick="openLB('g21',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_04.jpg" loading="lazy" onclick="openLB('g21',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_05.jpg" loading="lazy" onclick="openLB('g21',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_06.jpg" loading="lazy" onclick="openLB('g21',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_07.jpg" loading="lazy" onclick="openLB('g21',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_08.jpg" loading="lazy" onclick="openLB('g21',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_09.jpg" loading="lazy" onclick="openLB('g21',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_10.jpg" loading="lazy" onclick="openLB('g21',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_11.jpg" loading="lazy" onclick="openLB('g21',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_12.jpg" loading="lazy" onclick="openLB('g21',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_13.jpg" loading="lazy" onclick="openLB('g21',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_14.jpg" loading="lazy" onclick="openLB('g21',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/04/iter_15.jpg" loading="lazy" onclick="openLB('g21',15)">
+</div></div>
+<div><div class="sb-name">043e4bfdd77cd4f86d04766030cdfba1</div><div class="seq">
+<img class="si" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_00.jpg" loading="lazy" onclick="openLB('g22',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_01.jpg" loading="lazy" onclick="openLB('g22',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_02.jpg" loading="lazy" onclick="openLB('g22',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_03.jpg" loading="lazy" onclick="openLB('g22',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_04.jpg" loading="lazy" onclick="openLB('g22',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_05.jpg" loading="lazy" onclick="openLB('g22',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_06.jpg" loading="lazy" onclick="openLB('g22',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_07.jpg" loading="lazy" onclick="openLB('g22',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_08.jpg" loading="lazy" onclick="openLB('g22',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_09.jpg" loading="lazy" onclick="openLB('g22',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_10.jpg" loading="lazy" onclick="openLB('g22',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_11.jpg" loading="lazy" onclick="openLB('g22',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_12.jpg" loading="lazy" onclick="openLB('g22',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_13.jpg" loading="lazy" onclick="openLB('g22',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_14.jpg" loading="lazy" onclick="openLB('g22',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_15.jpg" loading="lazy" onclick="openLB('g22',15)">
+</div></div>
+<div><div class="sb-name">05</div><div class="seq">
+<img class="si" src="dissoluzione/05/iter_00.jpg" loading="lazy" onclick="openLB('g23',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/05/iter_01.jpg" loading="lazy" onclick="openLB('g23',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/05/iter_02.jpg" loading="lazy" onclick="openLB('g23',2)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/05/iter_03.jpg" loading="lazy" onclick="openLB('g23',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_04.jpg" loading="lazy" onclick="openLB('g23',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_05.jpg" loading="lazy" onclick="openLB('g23',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_06.jpg" loading="lazy" onclick="openLB('g23',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_07.jpg" loading="lazy" onclick="openLB('g23',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_08.jpg" loading="lazy" onclick="openLB('g23',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_09.jpg" loading="lazy" onclick="openLB('g23',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_10.jpg" loading="lazy" onclick="openLB('g23',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_11.jpg" loading="lazy" onclick="openLB('g23',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_12.jpg" loading="lazy" onclick="openLB('g23',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_13.jpg" loading="lazy" onclick="openLB('g23',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_14.jpg" loading="lazy" onclick="openLB('g23',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/05/iter_15.jpg" loading="lazy" onclick="openLB('g23',15)">
+</div></div>
+<div><div class="sb-name">07</div><div class="seq">
+<img class="si" src="dissoluzione/07/iter_00.jpg" loading="lazy" onclick="openLB('g24',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/07/iter_01.jpg" loading="lazy" onclick="openLB('g24',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/07/iter_02.jpg" loading="lazy" onclick="openLB('g24',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/07/iter_03.jpg" loading="lazy" onclick="openLB('g24',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/07/iter_04.jpg" loading="lazy" onclick="openLB('g24',4)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/07/iter_05.jpg" loading="lazy" onclick="openLB('g24',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_06.jpg" loading="lazy" onclick="openLB('g24',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_07.jpg" loading="lazy" onclick="openLB('g24',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_08.jpg" loading="lazy" onclick="openLB('g24',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_09.jpg" loading="lazy" onclick="openLB('g24',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_10.jpg" loading="lazy" onclick="openLB('g24',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_11.jpg" loading="lazy" onclick="openLB('g24',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_12.jpg" loading="lazy" onclick="openLB('g24',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_13.jpg" loading="lazy" onclick="openLB('g24',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_14.jpg" loading="lazy" onclick="openLB('g24',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/07/iter_15.jpg" loading="lazy" onclick="openLB('g24',15)">
+</div></div>
+<div><div class="sb-name">08</div><div class="seq">
+<img class="si" src="dissoluzione/08/iter_00.jpg" loading="lazy" onclick="openLB('g25',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/08/iter_01.jpg" loading="lazy" onclick="openLB('g25',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/08/iter_02.jpg" loading="lazy" onclick="openLB('g25',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/08/iter_03.jpg" loading="lazy" onclick="openLB('g25',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/08/iter_04.jpg" loading="lazy" onclick="openLB('g25',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/08/iter_05.jpg" loading="lazy" onclick="openLB('g25',5)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/08/iter_06.jpg" loading="lazy" onclick="openLB('g25',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_07.jpg" loading="lazy" onclick="openLB('g25',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_08.jpg" loading="lazy" onclick="openLB('g25',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_09.jpg" loading="lazy" onclick="openLB('g25',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_10.jpg" loading="lazy" onclick="openLB('g25',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_11.jpg" loading="lazy" onclick="openLB('g25',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_12.jpg" loading="lazy" onclick="openLB('g25',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_13.jpg" loading="lazy" onclick="openLB('g25',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_14.jpg" loading="lazy" onclick="openLB('g25',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/08/iter_15.jpg" loading="lazy" onclick="openLB('g25',15)">
+</div></div>
+<div><div class="sb-name">09</div><div class="seq">
+<img class="si" src="dissoluzione/09/iter_00.jpg" loading="lazy" onclick="openLB('g26',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_01.jpg" loading="lazy" onclick="openLB('g26',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_02.jpg" loading="lazy" onclick="openLB('g26',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_03.jpg" loading="lazy" onclick="openLB('g26',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_04.jpg" loading="lazy" onclick="openLB('g26',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_05.jpg" loading="lazy" onclick="openLB('g26',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_06.jpg" loading="lazy" onclick="openLB('g26',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_07.jpg" loading="lazy" onclick="openLB('g26',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_08.jpg" loading="lazy" onclick="openLB('g26',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_09.jpg" loading="lazy" onclick="openLB('g26',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/09/iter_10.jpg" loading="lazy" onclick="openLB('g26',10)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/09/iter_11.jpg" loading="lazy" onclick="openLB('g26',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/09/iter_12.jpg" loading="lazy" onclick="openLB('g26',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/09/iter_13.jpg" loading="lazy" onclick="openLB('g26',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/09/iter_14.jpg" loading="lazy" onclick="openLB('g26',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/09/iter_15.jpg" loading="lazy" onclick="openLB('g26',15)">
+</div></div>
+<div><div class="sb-name">10</div><div class="seq">
+<img class="si" src="dissoluzione/10/iter_00.jpg" loading="lazy" onclick="openLB('g27',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/10/iter_01.jpg" loading="lazy" onclick="openLB('g27',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_02.jpg" loading="lazy" onclick="openLB('g27',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_03.jpg" loading="lazy" onclick="openLB('g27',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_04.jpg" loading="lazy" onclick="openLB('g27',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_05.jpg" loading="lazy" onclick="openLB('g27',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_06.jpg" loading="lazy" onclick="openLB('g27',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_07.jpg" loading="lazy" onclick="openLB('g27',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_08.jpg" loading="lazy" onclick="openLB('g27',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_09.jpg" loading="lazy" onclick="openLB('g27',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_10.jpg" loading="lazy" onclick="openLB('g27',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_11.jpg" loading="lazy" onclick="openLB('g27',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_12.jpg" loading="lazy" onclick="openLB('g27',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_13.jpg" loading="lazy" onclick="openLB('g27',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_14.jpg" loading="lazy" onclick="openLB('g27',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/10/iter_15.jpg" loading="lazy" onclick="openLB('g27',15)">
+</div></div>
+<div><div class="sb-name">12</div><div class="seq">
+<img class="si" src="dissoluzione/12/iter_00.jpg" loading="lazy" onclick="openLB('g28',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_01.jpg" loading="lazy" onclick="openLB('g28',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_02.jpg" loading="lazy" onclick="openLB('g28',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_03.jpg" loading="lazy" onclick="openLB('g28',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_04.jpg" loading="lazy" onclick="openLB('g28',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_05.jpg" loading="lazy" onclick="openLB('g28',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_06.jpg" loading="lazy" onclick="openLB('g28',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_07.jpg" loading="lazy" onclick="openLB('g28',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_08.jpg" loading="lazy" onclick="openLB('g28',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_09.jpg" loading="lazy" onclick="openLB('g28',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/12/iter_10.jpg" loading="lazy" onclick="openLB('g28',10)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/12/iter_11.jpg" loading="lazy" onclick="openLB('g28',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/12/iter_12.jpg" loading="lazy" onclick="openLB('g28',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/12/iter_13.jpg" loading="lazy" onclick="openLB('g28',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/12/iter_14.jpg" loading="lazy" onclick="openLB('g28',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/12/iter_15.jpg" loading="lazy" onclick="openLB('g28',15)">
+</div></div>
+<div><div class="sb-name">13</div><div class="seq">
+<img class="si" src="dissoluzione/13/iter_00.jpg" loading="lazy" onclick="openLB('g29',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/13/iter_01.jpg" loading="lazy" onclick="openLB('g29',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_02.jpg" loading="lazy" onclick="openLB('g29',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_03.jpg" loading="lazy" onclick="openLB('g29',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_04.jpg" loading="lazy" onclick="openLB('g29',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_05.jpg" loading="lazy" onclick="openLB('g29',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_06.jpg" loading="lazy" onclick="openLB('g29',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_07.jpg" loading="lazy" onclick="openLB('g29',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_08.jpg" loading="lazy" onclick="openLB('g29',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_09.jpg" loading="lazy" onclick="openLB('g29',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_10.jpg" loading="lazy" onclick="openLB('g29',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_11.jpg" loading="lazy" onclick="openLB('g29',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_12.jpg" loading="lazy" onclick="openLB('g29',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_13.jpg" loading="lazy" onclick="openLB('g29',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_14.jpg" loading="lazy" onclick="openLB('g29',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/13/iter_15.jpg" loading="lazy" onclick="openLB('g29',15)">
+</div></div>
+<div><div class="sb-name">133391bb51b8f2ce8576e286299670df</div><div class="seq">
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_00.jpg" loading="lazy" onclick="openLB('g30',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_01.jpg" loading="lazy" onclick="openLB('g30',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_02.jpg" loading="lazy" onclick="openLB('g30',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_03.jpg" loading="lazy" onclick="openLB('g30',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_04.jpg" loading="lazy" onclick="openLB('g30',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_05.jpg" loading="lazy" onclick="openLB('g30',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_06.jpg" loading="lazy" onclick="openLB('g30',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_07.jpg" loading="lazy" onclick="openLB('g30',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_08.jpg" loading="lazy" onclick="openLB('g30',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_09.jpg" loading="lazy" onclick="openLB('g30',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_10.jpg" loading="lazy" onclick="openLB('g30',10)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_11.jpg" loading="lazy" onclick="openLB('g30',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_12.jpg" loading="lazy" onclick="openLB('g30',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_13.jpg" loading="lazy" onclick="openLB('g30',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_14.jpg" loading="lazy" onclick="openLB('g30',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/133391bb51b8f2ce8576e286299670df/iter_15.jpg" loading="lazy" onclick="openLB('g30',15)">
+</div></div>
+<div><div class="sb-name">14</div><div class="seq">
+<img class="si" src="dissoluzione/14/iter_00.jpg" loading="lazy" onclick="openLB('g31',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_01.jpg" loading="lazy" onclick="openLB('g31',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_02.jpg" loading="lazy" onclick="openLB('g31',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_03.jpg" loading="lazy" onclick="openLB('g31',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_04.jpg" loading="lazy" onclick="openLB('g31',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_05.jpg" loading="lazy" onclick="openLB('g31',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_06.jpg" loading="lazy" onclick="openLB('g31',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_07.jpg" loading="lazy" onclick="openLB('g31',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_08.jpg" loading="lazy" onclick="openLB('g31',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_09.jpg" loading="lazy" onclick="openLB('g31',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/14/iter_10.jpg" loading="lazy" onclick="openLB('g31',10)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/14/iter_11.jpg" loading="lazy" onclick="openLB('g31',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/14/iter_12.jpg" loading="lazy" onclick="openLB('g31',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/14/iter_13.jpg" loading="lazy" onclick="openLB('g31',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/14/iter_14.jpg" loading="lazy" onclick="openLB('g31',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/14/iter_15.jpg" loading="lazy" onclick="openLB('g31',15)">
+</div></div>
+<div><div class="sb-name">16</div><div class="seq">
+<img class="si" src="dissoluzione/16/iter_00.jpg" loading="lazy" onclick="openLB('g32',0)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/16/iter_01.jpg" loading="lazy" onclick="openLB('g32',1)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_02.jpg" loading="lazy" onclick="openLB('g32',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_03.jpg" loading="lazy" onclick="openLB('g32',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_04.jpg" loading="lazy" onclick="openLB('g32',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_05.jpg" loading="lazy" onclick="openLB('g32',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_06.jpg" loading="lazy" onclick="openLB('g32',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_07.jpg" loading="lazy" onclick="openLB('g32',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_08.jpg" loading="lazy" onclick="openLB('g32',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_09.jpg" loading="lazy" onclick="openLB('g32',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_10.jpg" loading="lazy" onclick="openLB('g32',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_11.jpg" loading="lazy" onclick="openLB('g32',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_12.jpg" loading="lazy" onclick="openLB('g32',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_13.jpg" loading="lazy" onclick="openLB('g32',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_14.jpg" loading="lazy" onclick="openLB('g32',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/16/iter_15.jpg" loading="lazy" onclick="openLB('g32',15)">
+</div></div>
+<div><div class="sb-name">2898c79dfc5b496183c4fdd606e67c94</div><div class="seq">
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_00.jpg" loading="lazy" onclick="openLB('g33',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_01.jpg" loading="lazy" onclick="openLB('g33',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_02.jpg" loading="lazy" onclick="openLB('g33',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_03.jpg" loading="lazy" onclick="openLB('g33',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_04.jpg" loading="lazy" onclick="openLB('g33',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_05.jpg" loading="lazy" onclick="openLB('g33',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_06.jpg" loading="lazy" onclick="openLB('g33',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_07.jpg" loading="lazy" onclick="openLB('g33',7)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_08.jpg" loading="lazy" onclick="openLB('g33',8)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_09.jpg" loading="lazy" onclick="openLB('g33',9)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_10.jpg" loading="lazy" onclick="openLB('g33',10)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_11.jpg" loading="lazy" onclick="openLB('g33',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_12.jpg" loading="lazy" onclick="openLB('g33',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_13.jpg" loading="lazy" onclick="openLB('g33',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_14.jpg" loading="lazy" onclick="openLB('g33',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_15.jpg" loading="lazy" onclick="openLB('g33',15)">
+</div></div>
+<div><div class="sb-name">6d61f38df0583d709b6859c95af4264d</div><div class="seq">
+<img class="si" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_00.jpg" loading="lazy" onclick="openLB('g34',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_01.jpg" loading="lazy" onclick="openLB('g34',1)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_02.jpg" loading="lazy" onclick="openLB('g34',2)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_03.jpg" loading="lazy" onclick="openLB('g34',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_04.jpg" loading="lazy" onclick="openLB('g34',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_05.jpg" loading="lazy" onclick="openLB('g34',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_06.jpg" loading="lazy" onclick="openLB('g34',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_07.jpg" loading="lazy" onclick="openLB('g34',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_08.jpg" loading="lazy" onclick="openLB('g34',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_09.jpg" loading="lazy" onclick="openLB('g34',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_10.jpg" loading="lazy" onclick="openLB('g34',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_11.jpg" loading="lazy" onclick="openLB('g34',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_12.jpg" loading="lazy" onclick="openLB('g34',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_13.jpg" loading="lazy" onclick="openLB('g34',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_14.jpg" loading="lazy" onclick="openLB('g34',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_15.jpg" loading="lazy" onclick="openLB('g34',15)">
+</div></div>
+<div><div class="sb-name">9b3d1aa45b7a2ed7c6c4b16522934999</div><div class="seq">
+<img class="si" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_00.jpg" loading="lazy" onclick="openLB('g35',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_01.jpg" loading="lazy" onclick="openLB('g35',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_02.jpg" loading="lazy" onclick="openLB('g35',2)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_03.jpg" loading="lazy" onclick="openLB('g35',3)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_04.jpg" loading="lazy" onclick="openLB('g35',4)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_05.jpg" loading="lazy" onclick="openLB('g35',5)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_06.jpg" loading="lazy" onclick="openLB('g35',6)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_07.jpg" loading="lazy" onclick="openLB('g35',7)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_08.jpg" loading="lazy" onclick="openLB('g35',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_09.jpg" loading="lazy" onclick="openLB('g35',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_10.jpg" loading="lazy" onclick="openLB('g35',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_11.jpg" loading="lazy" onclick="openLB('g35',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_12.jpg" loading="lazy" onclick="openLB('g35',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_13.jpg" loading="lazy" onclick="openLB('g35',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_14.jpg" loading="lazy" onclick="openLB('g35',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_15.jpg" loading="lazy" onclick="openLB('g35',15)">
+</div></div>
+<div><div class="sb-name">9cf20b3bb8fa7144b9fd95f75b971d35</div><div class="seq">
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_00.jpg" loading="lazy" onclick="openLB('g36',0)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_01.jpg" loading="lazy" onclick="openLB('g36',1)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_02.jpg" loading="lazy" onclick="openLB('g36',2)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_03.jpg" loading="lazy" onclick="openLB('g36',3)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_04.jpg" loading="lazy" onclick="openLB('g36',4)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_05.jpg" loading="lazy" onclick="openLB('g36',5)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_06.jpg" loading="lazy" onclick="openLB('g36',6)">
+<span class="arr">&#x203a;</span>
+<img class="si" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_07.jpg" loading="lazy" onclick="openLB('g36',7)">
+<span class="arr">&#x203a;</span>
+<img class="si diss" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_08.jpg" loading="lazy" onclick="openLB('g36',8)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_09.jpg" loading="lazy" onclick="openLB('g36',9)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_10.jpg" loading="lazy" onclick="openLB('g36',10)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_11.jpg" loading="lazy" onclick="openLB('g36',11)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_12.jpg" loading="lazy" onclick="openLB('g36',12)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_13.jpg" loading="lazy" onclick="openLB('g36',13)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_14.jpg" loading="lazy" onclick="openLB('g36',14)">
+<span class="arr">&#x203a;</span>
+<img class="si after" src="dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_15.jpg" loading="lazy" onclick="openLB('g36',15)">
+</div></div>
+</div>
+</div>
+<div class="exp" id="gestural_flow">
+<div class="exp-hdr">
+<div><div class="exp-num">experiment 03</div><div class="exp-title">Gestural Flow</div><div class="exp-sub">The machine attempts to perceive the gesture behind the mark</div></div>
+<div class="exp-desc">Using gradient orientation analysis, the machine maps the directional flow 
+of each stroke — not what was written, but <em>how</em> it was written. 
+Each image produces four readings: the original, an arrow field showing local stroke direction, 
+streamlines following the dominant flow, and a block-averaged direction map. 
+The coherence metric is nearly zero across all image types. 
+The body that made the mark is entirely absent from the machine's reading.</div>
+</div>
+<div class="grid">
+<div><div class="gi-name">02</div><img class="gi-img" src="flusso/02_comparativa.jpg" loading="lazy" onclick="openLB('g37',0)"></div>
+<div><div class="gi-name">03</div><img class="gi-img" src="flusso/03_comparativa.jpg" loading="lazy" onclick="openLB('g37',1)"></div>
+<div><div class="gi-name">043e4bfdd77cd4f86d04766030cdfba1</div><img class="gi-img" src="flusso/043e4bfdd77cd4f86d04766030cdfba1_comparativa.jpg" loading="lazy" onclick="openLB('g37',2)"></div>
+<div><div class="gi-name">04</div><img class="gi-img" src="flusso/04_comparativa.jpg" loading="lazy" onclick="openLB('g37',3)"></div>
+<div><div class="gi-name">05</div><img class="gi-img" src="flusso/05_comparativa.jpg" loading="lazy" onclick="openLB('g37',4)"></div>
+<div><div class="gi-name">07</div><img class="gi-img" src="flusso/07_comparativa.jpg" loading="lazy" onclick="openLB('g37',5)"></div>
+<div><div class="gi-name">08</div><img class="gi-img" src="flusso/08_comparativa.jpg" loading="lazy" onclick="openLB('g37',6)"></div>
+<div><div class="gi-name">09</div><img class="gi-img" src="flusso/09_comparativa.jpg" loading="lazy" onclick="openLB('g37',7)"></div>
+<div><div class="gi-name">10</div><img class="gi-img" src="flusso/10_comparativa.jpg" loading="lazy" onclick="openLB('g37',8)"></div>
+<div><div class="gi-name">12</div><img class="gi-img" src="flusso/12_comparativa.jpg" loading="lazy" onclick="openLB('g37',9)"></div>
+<div><div class="gi-name">133391bb51b8f2ce8576e286299670df</div><img class="gi-img" src="flusso/133391bb51b8f2ce8576e286299670df_comparativa.jpg" loading="lazy" onclick="openLB('g37',10)"></div>
+<div><div class="gi-name">13</div><img class="gi-img" src="flusso/13_comparativa.jpg" loading="lazy" onclick="openLB('g37',11)"></div>
+<div><div class="gi-name">14</div><img class="gi-img" src="flusso/14_comparativa.jpg" loading="lazy" onclick="openLB('g37',12)"></div>
+<div><div class="gi-name">16</div><img class="gi-img" src="flusso/16_comparativa.jpg" loading="lazy" onclick="openLB('g37',13)"></div>
+<div><div class="gi-name">2898c79dfc5b496183c4fdd606e67c94</div><img class="gi-img" src="flusso/2898c79dfc5b496183c4fdd606e67c94_comparativa.jpg" loading="lazy" onclick="openLB('g37',14)"></div>
+<div><div class="gi-name">6d61f38df0583d709b6859c95af4264d</div><img class="gi-img" src="flusso/6d61f38df0583d709b6859c95af4264d_comparativa.jpg" loading="lazy" onclick="openLB('g37',15)"></div>
+<div><div class="gi-name">9b3d1aa45b7a2ed7c6c4b16522934999</div><img class="gi-img" src="flusso/9b3d1aa45b7a2ed7c6c4b16522934999_comparativa.jpg" loading="lazy" onclick="openLB('g37',16)"></div>
+<div><div class="gi-name">9cf20b3bb8fa7144b9fd95f75b971d35</div><img class="gi-img" src="flusso/9cf20b3bb8fa7144b9fd95f75b971d35_comparativa.jpg" loading="lazy" onclick="openLB('g37',17)"></div>
+<div><div class="gi-name">img20260327_13453632</div><img class="gi-img" src="flusso/img20260327_13453632_comparativa.jpg" loading="lazy" onclick="openLB('g37',18)"></div>
+<div><div class="gi-name">img20260327_13520915</div><img class="gi-img" src="flusso/img20260327_13520915_comparativa.jpg" loading="lazy" onclick="openLB('g37',19)"></div>
+<div><div class="gi-name">img20260327_13531884</div><img class="gi-img" src="flusso/img20260327_13531884_comparativa.jpg" loading="lazy" onclick="openLB('g37',20)"></div>
+<div><div class="gi-name">img20260327_13572664</div><img class="gi-img" src="flusso/img20260327_13572664_comparativa.jpg" loading="lazy" onclick="openLB('g37',21)"></div>
+</div>
+</div>
+<div class="exp" id="fourier">
+<div class="exp-hdr">
+<div><div class="exp-num">experiment 04</div><div class="exp-title">Fourier Spectrum</div><div class="exp-sub">Writing as frequency — rhythm without meaning</div></div>
+<div class="exp-desc">The Fourier transform decomposes each image into its frequency components — 
+the hidden rhythms and periodicities in the visual field. 
+Regular printed text produces a characteristic cross in the spectrum: 
+strong horizontal energy from line repetition, strong vertical energy from character spacing. 
+Asemic writing produces a more circular, diffuse spectrum — no dominant direction, no repetitive grid. 
+The spectrum does not read the text. It reads the <em>structure of repetition</em> 
+that underlies any act of writing — the rhythm that persists even when meaning is absent.</div>
+</div>
+<div class="grid">
+<div><div class="gi-name">02</div><img class="gi-img" src="fourier/02_fourier.jpg" loading="lazy" onclick="openLB('g38',0)"></div>
+<div><div class="gi-name">03</div><img class="gi-img" src="fourier/03_fourier.jpg" loading="lazy" onclick="openLB('g38',1)"></div>
+<div><div class="gi-name">043e4bfdd77cd4f86d04766030cdfba1</div><img class="gi-img" src="fourier/043e4bfdd77cd4f86d04766030cdfba1_fourier.jpg" loading="lazy" onclick="openLB('g38',2)"></div>
+<div><div class="gi-name">04</div><img class="gi-img" src="fourier/04_fourier.jpg" loading="lazy" onclick="openLB('g38',3)"></div>
+<div><div class="gi-name">05</div><img class="gi-img" src="fourier/05_fourier.jpg" loading="lazy" onclick="openLB('g38',4)"></div>
+<div><div class="gi-name">07</div><img class="gi-img" src="fourier/07_fourier.jpg" loading="lazy" onclick="openLB('g38',5)"></div>
+<div><div class="gi-name">08</div><img class="gi-img" src="fourier/08_fourier.jpg" loading="lazy" onclick="openLB('g38',6)"></div>
+<div><div class="gi-name">09</div><img class="gi-img" src="fourier/09_fourier.jpg" loading="lazy" onclick="openLB('g38',7)"></div>
+<div><div class="gi-name">10</div><img class="gi-img" src="fourier/10_fourier.jpg" loading="lazy" onclick="openLB('g38',8)"></div>
+<div><div class="gi-name">12</div><img class="gi-img" src="fourier/12_fourier.jpg" loading="lazy" onclick="openLB('g38',9)"></div>
+<div><div class="gi-name">133391bb51b8f2ce8576e286299670df</div><img class="gi-img" src="fourier/133391bb51b8f2ce8576e286299670df_fourier.jpg" loading="lazy" onclick="openLB('g38',10)"></div>
+<div><div class="gi-name">13</div><img class="gi-img" src="fourier/13_fourier.jpg" loading="lazy" onclick="openLB('g38',11)"></div>
+<div><div class="gi-name">14</div><img class="gi-img" src="fourier/14_fourier.jpg" loading="lazy" onclick="openLB('g38',12)"></div>
+<div><div class="gi-name">16</div><img class="gi-img" src="fourier/16_fourier.jpg" loading="lazy" onclick="openLB('g38',13)"></div>
+<div><div class="gi-name">2898c79dfc5b496183c4fdd606e67c94</div><img class="gi-img" src="fourier/2898c79dfc5b496183c4fdd606e67c94_fourier.jpg" loading="lazy" onclick="openLB('g38',14)"></div>
+<div><div class="gi-name">6d61f38df0583d709b6859c95af4264d</div><img class="gi-img" src="fourier/6d61f38df0583d709b6859c95af4264d_fourier.jpg" loading="lazy" onclick="openLB('g38',15)"></div>
+<div><div class="gi-name">9b3d1aa45b7a2ed7c6c4b16522934999</div><img class="gi-img" src="fourier/9b3d1aa45b7a2ed7c6c4b16522934999_fourier.jpg" loading="lazy" onclick="openLB('g38',16)"></div>
+<div><div class="gi-name">9cf20b3bb8fa7144b9fd95f75b971d35</div><img class="gi-img" src="fourier/9cf20b3bb8fa7144b9fd95f75b971d35_fourier.jpg" loading="lazy" onclick="openLB('g38',17)"></div>
+<div><div class="gi-name">img20260327_13453632</div><img class="gi-img" src="fourier/img20260327_13453632_fourier.jpg" loading="lazy" onclick="openLB('g38',18)"></div>
+<div><div class="gi-name">img20260327_13520915</div><img class="gi-img" src="fourier/img20260327_13520915_fourier.jpg" loading="lazy" onclick="openLB('g38',19)"></div>
+<div><div class="gi-name">img20260327_13531884</div><img class="gi-img" src="fourier/img20260327_13531884_fourier.jpg" loading="lazy" onclick="openLB('g38',20)"></div>
+<div><div class="gi-name">img20260327_13572664</div><img class="gi-img" src="fourier/img20260327_13572664_fourier.jpg" loading="lazy" onclick="openLB('g38',21)"></div>
+</div>
+</div>
+
+<div class="lb" id="lbox">
+  <div class="lb-top">
+    <span class="lb-counter" id="lb-ctr">1 / 1</span>
+    <button class="lb-close" onclick="closeLB()">close &#x2715;</button>
+  </div>
+  <div class="lb-center">
+    <img id="lb-img" src="" alt="">
+    <button class="lb-nav lb-prev" id="lb-prev" onclick="stepLB(-1)">&#x2039;</button>
+    <button class="lb-nav lb-next" id="lb-next" onclick="stepLB(1)">&#x203a;</button>
+  </div>
+  <div class="lb-bottom" id="lb-strip"></div>
+</div>
+
+<footer>
+  <span>machine reading &mdash; visual archive</span>
+  <span>thesis research, 2026</span>
+</footer>
+
+<script>
+var G={"g1": ["loop_contorni/02/iter_00.jpg", "loop_contorni/02/iter_01.jpg", "loop_contorni/02/iter_02.jpg", "loop_contorni/02/iter_03.jpg", "loop_contorni/02/iter_04.jpg", "loop_contorni/02/iter_05.jpg", "loop_contorni/02/iter_06.jpg", "loop_contorni/02/iter_07.jpg", "loop_contorni/02/iter_08.jpg", "loop_contorni/02/iter_09.jpg", "loop_contorni/02/iter_10.jpg"], "g2": ["loop_contorni/03/iter_00.jpg", "loop_contorni/03/iter_01.jpg", "loop_contorni/03/iter_02.jpg", "loop_contorni/03/iter_03.jpg", "loop_contorni/03/iter_04.jpg", "loop_contorni/03/iter_05.jpg", "loop_contorni/03/iter_06.jpg", "loop_contorni/03/iter_07.jpg", "loop_contorni/03/iter_08.jpg", "loop_contorni/03/iter_09.jpg", "loop_contorni/03/iter_10.jpg"], "g3": ["loop_contorni/04/iter_00.jpg", "loop_contorni/04/iter_01.jpg", "loop_contorni/04/iter_02.jpg", "loop_contorni/04/iter_03.jpg", "loop_contorni/04/iter_04.jpg", "loop_contorni/04/iter_05.jpg", "loop_contorni/04/iter_06.jpg", "loop_contorni/04/iter_07.jpg", "loop_contorni/04/iter_08.jpg", "loop_contorni/04/iter_09.jpg", "loop_contorni/04/iter_10.jpg"], "g4": ["loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_00.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_01.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_02.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_03.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_04.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_05.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_06.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_07.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_08.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_09.jpg", "loop_contorni/043e4bfdd77cd4f86d04766030cdfba1/iter_10.jpg"], "g5": ["loop_contorni/05/iter_00.jpg", "loop_contorni/05/iter_01.jpg", "loop_contorni/05/iter_02.jpg", "loop_contorni/05/iter_03.jpg", "loop_contorni/05/iter_04.jpg", "loop_contorni/05/iter_05.jpg", "loop_contorni/05/iter_06.jpg", "loop_contorni/05/iter_07.jpg", "loop_contorni/05/iter_08.jpg", "loop_contorni/05/iter_09.jpg", "loop_contorni/05/iter_10.jpg"], "g6": ["loop_contorni/07/iter_00.jpg", "loop_contorni/07/iter_01.jpg", "loop_contorni/07/iter_02.jpg", "loop_contorni/07/iter_03.jpg", "loop_contorni/07/iter_04.jpg", "loop_contorni/07/iter_05.jpg", "loop_contorni/07/iter_06.jpg", "loop_contorni/07/iter_07.jpg", "loop_contorni/07/iter_08.jpg", "loop_contorni/07/iter_09.jpg", "loop_contorni/07/iter_10.jpg"], "g7": ["loop_contorni/08/iter_00.jpg", "loop_contorni/08/iter_01.jpg", "loop_contorni/08/iter_02.jpg", "loop_contorni/08/iter_03.jpg", "loop_contorni/08/iter_04.jpg", "loop_contorni/08/iter_05.jpg", "loop_contorni/08/iter_06.jpg", "loop_contorni/08/iter_07.jpg", "loop_contorni/08/iter_08.jpg", "loop_contorni/08/iter_09.jpg", "loop_contorni/08/iter_10.jpg"], "g8": ["loop_contorni/09/iter_00.jpg", "loop_contorni/09/iter_01.jpg", "loop_contorni/09/iter_02.jpg", "loop_contorni/09/iter_03.jpg", "loop_contorni/09/iter_04.jpg", "loop_contorni/09/iter_05.jpg", "loop_contorni/09/iter_06.jpg", "loop_contorni/09/iter_07.jpg", "loop_contorni/09/iter_08.jpg", "loop_contorni/09/iter_09.jpg", "loop_contorni/09/iter_10.jpg"], "g9": ["loop_contorni/10/iter_00.jpg", "loop_contorni/10/iter_01.jpg", "loop_contorni/10/iter_02.jpg", "loop_contorni/10/iter_03.jpg", "loop_contorni/10/iter_04.jpg", "loop_contorni/10/iter_05.jpg", "loop_contorni/10/iter_06.jpg", "loop_contorni/10/iter_07.jpg", "loop_contorni/10/iter_08.jpg", "loop_contorni/10/iter_09.jpg", "loop_contorni/10/iter_10.jpg"], "g10": ["loop_contorni/12/iter_00.jpg", "loop_contorni/12/iter_01.jpg", "loop_contorni/12/iter_02.jpg", "loop_contorni/12/iter_03.jpg", "loop_contorni/12/iter_04.jpg", "loop_contorni/12/iter_05.jpg", "loop_contorni/12/iter_06.jpg", "loop_contorni/12/iter_07.jpg", "loop_contorni/12/iter_08.jpg", "loop_contorni/12/iter_09.jpg", "loop_contorni/12/iter_10.jpg"], "g11": ["loop_contorni/13/iter_00.jpg", "loop_contorni/13/iter_01.jpg", "loop_contorni/13/iter_02.jpg", "loop_contorni/13/iter_03.jpg", "loop_contorni/13/iter_04.jpg", "loop_contorni/13/iter_05.jpg", "loop_contorni/13/iter_06.jpg", "loop_contorni/13/iter_07.jpg", "loop_contorni/13/iter_08.jpg", "loop_contorni/13/iter_09.jpg", "loop_contorni/13/iter_10.jpg"], "g12": ["loop_contorni/133391bb51b8f2ce8576e286299670df/iter_00.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_01.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_02.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_03.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_04.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_05.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_06.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_07.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_08.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_09.jpg", "loop_contorni/133391bb51b8f2ce8576e286299670df/iter_10.jpg"], "g13": ["loop_contorni/14/iter_00.jpg", "loop_contorni/14/iter_01.jpg", "loop_contorni/14/iter_02.jpg", "loop_contorni/14/iter_03.jpg", "loop_contorni/14/iter_04.jpg", "loop_contorni/14/iter_05.jpg", "loop_contorni/14/iter_06.jpg", "loop_contorni/14/iter_07.jpg", "loop_contorni/14/iter_08.jpg", "loop_contorni/14/iter_09.jpg", "loop_contorni/14/iter_10.jpg"], "g14": ["loop_contorni/16/iter_00.jpg", "loop_contorni/16/iter_01.jpg", "loop_contorni/16/iter_02.jpg", "loop_contorni/16/iter_03.jpg", "loop_contorni/16/iter_04.jpg", "loop_contorni/16/iter_05.jpg", "loop_contorni/16/iter_06.jpg", "loop_contorni/16/iter_07.jpg", "loop_contorni/16/iter_08.jpg", "loop_contorni/16/iter_09.jpg", "loop_contorni/16/iter_10.jpg"], "g15": ["loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_00.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_01.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_02.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_03.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_04.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_05.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_06.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_07.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_08.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_09.jpg", "loop_contorni/2898c79dfc5b496183c4fdd606e67c94/iter_10.jpg"], "g16": ["loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_00.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_01.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_02.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_03.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_04.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_05.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_06.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_07.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_08.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_09.jpg", "loop_contorni/6d61f38df0583d709b6859c95af4264d/iter_10.jpg"], "g17": ["loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_00.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_01.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_02.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_03.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_04.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_05.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_06.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_07.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_08.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_09.jpg", "loop_contorni/9b3d1aa45b7a2ed7c6c4b16522934999/iter_10.jpg"], "g18": ["loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_00.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_01.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_02.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_03.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_04.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_05.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_06.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_07.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_08.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_09.jpg", "loop_contorni/9cf20b3bb8fa7144b9fd95f75b971d35/iter_10.jpg"], "g19": ["dissoluzione/02/iter_00.jpg", "dissoluzione/02/iter_01.jpg", "dissoluzione/02/iter_02.jpg", "dissoluzione/02/iter_03.jpg", "dissoluzione/02/iter_04.jpg", "dissoluzione/02/iter_05.jpg", "dissoluzione/02/iter_06.jpg", "dissoluzione/02/iter_07.jpg", "dissoluzione/02/iter_08.jpg", "dissoluzione/02/iter_09.jpg", "dissoluzione/02/iter_10.jpg", "dissoluzione/02/iter_11.jpg", "dissoluzione/02/iter_12.jpg", "dissoluzione/02/iter_13.jpg", "dissoluzione/02/iter_14.jpg", "dissoluzione/02/iter_15.jpg"], "g20": ["dissoluzione/03/iter_00.jpg", "dissoluzione/03/iter_01.jpg", "dissoluzione/03/iter_02.jpg", "dissoluzione/03/iter_03.jpg", "dissoluzione/03/iter_04.jpg", "dissoluzione/03/iter_05.jpg", "dissoluzione/03/iter_06.jpg", "dissoluzione/03/iter_07.jpg", "dissoluzione/03/iter_08.jpg", "dissoluzione/03/iter_09.jpg", "dissoluzione/03/iter_10.jpg", "dissoluzione/03/iter_11.jpg", "dissoluzione/03/iter_12.jpg", "dissoluzione/03/iter_13.jpg", "dissoluzione/03/iter_14.jpg", "dissoluzione/03/iter_15.jpg"], "g21": ["dissoluzione/04/iter_00.jpg", "dissoluzione/04/iter_01.jpg", "dissoluzione/04/iter_02.jpg", "dissoluzione/04/iter_03.jpg", "dissoluzione/04/iter_04.jpg", "dissoluzione/04/iter_05.jpg", "dissoluzione/04/iter_06.jpg", "dissoluzione/04/iter_07.jpg", "dissoluzione/04/iter_08.jpg", "dissoluzione/04/iter_09.jpg", "dissoluzione/04/iter_10.jpg", "dissoluzione/04/iter_11.jpg", "dissoluzione/04/iter_12.jpg", "dissoluzione/04/iter_13.jpg", "dissoluzione/04/iter_14.jpg", "dissoluzione/04/iter_15.jpg"], "g22": ["dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_00.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_01.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_02.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_03.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_04.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_05.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_06.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_07.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_08.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_09.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_10.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_11.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_12.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_13.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_14.jpg", "dissoluzione/043e4bfdd77cd4f86d04766030cdfba1/iter_15.jpg"], "g23": ["dissoluzione/05/iter_00.jpg", "dissoluzione/05/iter_01.jpg", "dissoluzione/05/iter_02.jpg", "dissoluzione/05/iter_03.jpg", "dissoluzione/05/iter_04.jpg", "dissoluzione/05/iter_05.jpg", "dissoluzione/05/iter_06.jpg", "dissoluzione/05/iter_07.jpg", "dissoluzione/05/iter_08.jpg", "dissoluzione/05/iter_09.jpg", "dissoluzione/05/iter_10.jpg", "dissoluzione/05/iter_11.jpg", "dissoluzione/05/iter_12.jpg", "dissoluzione/05/iter_13.jpg", "dissoluzione/05/iter_14.jpg", "dissoluzione/05/iter_15.jpg"], "g24": ["dissoluzione/07/iter_00.jpg", "dissoluzione/07/iter_01.jpg", "dissoluzione/07/iter_02.jpg", "dissoluzione/07/iter_03.jpg", "dissoluzione/07/iter_04.jpg", "dissoluzione/07/iter_05.jpg", "dissoluzione/07/iter_06.jpg", "dissoluzione/07/iter_07.jpg", "dissoluzione/07/iter_08.jpg", "dissoluzione/07/iter_09.jpg", "dissoluzione/07/iter_10.jpg", "dissoluzione/07/iter_11.jpg", "dissoluzione/07/iter_12.jpg", "dissoluzione/07/iter_13.jpg", "dissoluzione/07/iter_14.jpg", "dissoluzione/07/iter_15.jpg"], "g25": ["dissoluzione/08/iter_00.jpg", "dissoluzione/08/iter_01.jpg", "dissoluzione/08/iter_02.jpg", "dissoluzione/08/iter_03.jpg", "dissoluzione/08/iter_04.jpg", "dissoluzione/08/iter_05.jpg", "dissoluzione/08/iter_06.jpg", "dissoluzione/08/iter_07.jpg", "dissoluzione/08/iter_08.jpg", "dissoluzione/08/iter_09.jpg", "dissoluzione/08/iter_10.jpg", "dissoluzione/08/iter_11.jpg", "dissoluzione/08/iter_12.jpg", "dissoluzione/08/iter_13.jpg", "dissoluzione/08/iter_14.jpg", "dissoluzione/08/iter_15.jpg"], "g26": ["dissoluzione/09/iter_00.jpg", "dissoluzione/09/iter_01.jpg", "dissoluzione/09/iter_02.jpg", "dissoluzione/09/iter_03.jpg", "dissoluzione/09/iter_04.jpg", "dissoluzione/09/iter_05.jpg", "dissoluzione/09/iter_06.jpg", "dissoluzione/09/iter_07.jpg", "dissoluzione/09/iter_08.jpg", "dissoluzione/09/iter_09.jpg", "dissoluzione/09/iter_10.jpg", "dissoluzione/09/iter_11.jpg", "dissoluzione/09/iter_12.jpg", "dissoluzione/09/iter_13.jpg", "dissoluzione/09/iter_14.jpg", "dissoluzione/09/iter_15.jpg"], "g27": ["dissoluzione/10/iter_00.jpg", "dissoluzione/10/iter_01.jpg", "dissoluzione/10/iter_02.jpg", "dissoluzione/10/iter_03.jpg", "dissoluzione/10/iter_04.jpg", "dissoluzione/10/iter_05.jpg", "dissoluzione/10/iter_06.jpg", "dissoluzione/10/iter_07.jpg", "dissoluzione/10/iter_08.jpg", "dissoluzione/10/iter_09.jpg", "dissoluzione/10/iter_10.jpg", "dissoluzione/10/iter_11.jpg", "dissoluzione/10/iter_12.jpg", "dissoluzione/10/iter_13.jpg", "dissoluzione/10/iter_14.jpg", "dissoluzione/10/iter_15.jpg"], "g28": ["dissoluzione/12/iter_00.jpg", "dissoluzione/12/iter_01.jpg", "dissoluzione/12/iter_02.jpg", "dissoluzione/12/iter_03.jpg", "dissoluzione/12/iter_04.jpg", "dissoluzione/12/iter_05.jpg", "dissoluzione/12/iter_06.jpg", "dissoluzione/12/iter_07.jpg", "dissoluzione/12/iter_08.jpg", "dissoluzione/12/iter_09.jpg", "dissoluzione/12/iter_10.jpg", "dissoluzione/12/iter_11.jpg", "dissoluzione/12/iter_12.jpg", "dissoluzione/12/iter_13.jpg", "dissoluzione/12/iter_14.jpg", "dissoluzione/12/iter_15.jpg"], "g29": ["dissoluzione/13/iter_00.jpg", "dissoluzione/13/iter_01.jpg", "dissoluzione/13/iter_02.jpg", "dissoluzione/13/iter_03.jpg", "dissoluzione/13/iter_04.jpg", "dissoluzione/13/iter_05.jpg", "dissoluzione/13/iter_06.jpg", "dissoluzione/13/iter_07.jpg", "dissoluzione/13/iter_08.jpg", "dissoluzione/13/iter_09.jpg", "dissoluzione/13/iter_10.jpg", "dissoluzione/13/iter_11.jpg", "dissoluzione/13/iter_12.jpg", "dissoluzione/13/iter_13.jpg", "dissoluzione/13/iter_14.jpg", "dissoluzione/13/iter_15.jpg"], "g30": ["dissoluzione/133391bb51b8f2ce8576e286299670df/iter_00.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_01.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_02.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_03.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_04.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_05.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_06.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_07.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_08.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_09.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_10.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_11.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_12.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_13.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_14.jpg", "dissoluzione/133391bb51b8f2ce8576e286299670df/iter_15.jpg"], "g31": ["dissoluzione/14/iter_00.jpg", "dissoluzione/14/iter_01.jpg", "dissoluzione/14/iter_02.jpg", "dissoluzione/14/iter_03.jpg", "dissoluzione/14/iter_04.jpg", "dissoluzione/14/iter_05.jpg", "dissoluzione/14/iter_06.jpg", "dissoluzione/14/iter_07.jpg", "dissoluzione/14/iter_08.jpg", "dissoluzione/14/iter_09.jpg", "dissoluzione/14/iter_10.jpg", "dissoluzione/14/iter_11.jpg", "dissoluzione/14/iter_12.jpg", "dissoluzione/14/iter_13.jpg", "dissoluzione/14/iter_14.jpg", "dissoluzione/14/iter_15.jpg"], "g32": ["dissoluzione/16/iter_00.jpg", "dissoluzione/16/iter_01.jpg", "dissoluzione/16/iter_02.jpg", "dissoluzione/16/iter_03.jpg", "dissoluzione/16/iter_04.jpg", "dissoluzione/16/iter_05.jpg", "dissoluzione/16/iter_06.jpg", "dissoluzione/16/iter_07.jpg", "dissoluzione/16/iter_08.jpg", "dissoluzione/16/iter_09.jpg", "dissoluzione/16/iter_10.jpg", "dissoluzione/16/iter_11.jpg", "dissoluzione/16/iter_12.jpg", "dissoluzione/16/iter_13.jpg", "dissoluzione/16/iter_14.jpg", "dissoluzione/16/iter_15.jpg"], "g33": ["dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_00.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_01.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_02.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_03.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_04.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_05.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_06.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_07.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_08.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_09.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_10.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_11.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_12.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_13.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_14.jpg", "dissoluzione/2898c79dfc5b496183c4fdd606e67c94/iter_15.jpg"], "g34": ["dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_00.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_01.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_02.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_03.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_04.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_05.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_06.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_07.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_08.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_09.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_10.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_11.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_12.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_13.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_14.jpg", "dissoluzione/6d61f38df0583d709b6859c95af4264d/iter_15.jpg"], "g35": ["dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_00.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_01.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_02.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_03.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_04.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_05.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_06.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_07.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_08.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_09.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_10.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_11.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_12.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_13.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_14.jpg", "dissoluzione/9b3d1aa45b7a2ed7c6c4b16522934999/iter_15.jpg"], "g36": ["dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_00.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_01.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_02.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_03.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_04.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_05.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_06.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_07.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_08.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_09.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_10.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_11.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_12.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_13.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_14.jpg", "dissoluzione/9cf20b3bb8fa7144b9fd95f75b971d35/iter_15.jpg"], "g37": ["flusso/02_comparativa.jpg", "flusso/03_comparativa.jpg", "flusso/043e4bfdd77cd4f86d04766030cdfba1_comparativa.jpg", "flusso/04_comparativa.jpg", "flusso/05_comparativa.jpg", "flusso/07_comparativa.jpg", "flusso/08_comparativa.jpg", "flusso/09_comparativa.jpg", "flusso/10_comparativa.jpg", "flusso/12_comparativa.jpg", "flusso/133391bb51b8f2ce8576e286299670df_comparativa.jpg", "flusso/13_comparativa.jpg", "flusso/14_comparativa.jpg", "flusso/16_comparativa.jpg", "flusso/2898c79dfc5b496183c4fdd606e67c94_comparativa.jpg", "flusso/6d61f38df0583d709b6859c95af4264d_comparativa.jpg", "flusso/9b3d1aa45b7a2ed7c6c4b16522934999_comparativa.jpg", "flusso/9cf20b3bb8fa7144b9fd95f75b971d35_comparativa.jpg", "flusso/img20260327_13453632_comparativa.jpg", "flusso/img20260327_13520915_comparativa.jpg", "flusso/img20260327_13531884_comparativa.jpg", "flusso/img20260327_13572664_comparativa.jpg"], "g38": ["fourier/02_fourier.jpg", "fourier/03_fourier.jpg", "fourier/043e4bfdd77cd4f86d04766030cdfba1_fourier.jpg", "fourier/04_fourier.jpg", "fourier/05_fourier.jpg", "fourier/07_fourier.jpg", "fourier/08_fourier.jpg", "fourier/09_fourier.jpg", "fourier/10_fourier.jpg", "fourier/12_fourier.jpg", "fourier/133391bb51b8f2ce8576e286299670df_fourier.jpg", "fourier/13_fourier.jpg", "fourier/14_fourier.jpg", "fourier/16_fourier.jpg", "fourier/2898c79dfc5b496183c4fdd606e67c94_fourier.jpg", "fourier/6d61f38df0583d709b6859c95af4264d_fourier.jpg", "fourier/9b3d1aa45b7a2ed7c6c4b16522934999_fourier.jpg", "fourier/9cf20b3bb8fa7144b9fd95f75b971d35_fourier.jpg", "fourier/img20260327_13453632_fourier.jpg", "fourier/img20260327_13520915_fourier.jpg", "fourier/img20260327_13531884_fourier.jpg", "fourier/img20260327_13572664_fourier.jpg"]};
+var cg=null,ci=0;
+function openLB(g,i){cg=g;ci=i;document.getElementById('lbox').classList.add('open');document.body.style.overflow='hidden';renderLB();scrollT();}
+function closeLB(){document.getElementById('lbox').classList.remove('open');document.body.style.overflow='';}
+function stepLB(d){var n=G[cg].length;ci=Math.max(0,Math.min(n-1,ci+d));renderLB();scrollT();}
+function renderLB(){
+  var imgs=G[cg],n=imgs.length;
+  document.getElementById('lb-img').src=imgs[ci];
+  document.getElementById('lb-ctr').textContent=(ci+1)+' / '+n;
+  document.getElementById('lb-prev').disabled=ci===0;
+  document.getElementById('lb-next').disabled=ci===n-1;
+  var s=document.getElementById('lb-strip');
+  s.innerHTML='';
+  imgs.forEach(function(src,i){
+    var t=document.createElement('img');
+    t.src=src;t.className='lb-thumb'+(i===ci?' active':'');t.loading='lazy';
+    t.onclick=(function(ii){return function(){ci=ii;renderLB();scrollT();};})(i);
+    s.appendChild(t);
+  });
+}
+function scrollT(){
+  var s=document.getElementById('lb-strip');
+  var th=s.querySelectorAll('.lb-thumb');
+  if(th[ci])th[ci].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+document.addEventListener('keydown',function(e){
+  if(!document.getElementById('lbox').classList.contains('open'))return;
+  if(e.key==='Escape')closeLB();
+  if(e.key==='ArrowRight')stepLB(1);
+  if(e.key==='ArrowLeft')stepLB(-1);
+});
+function goTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+</script>
+</body>
+</html>

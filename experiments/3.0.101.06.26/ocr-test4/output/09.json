@@ -1,0 +1,16 @@
+{
+  "file": "09.jpg",
+  "full_text": "steered\n\n",
+  "words": [
+    {
+      "text": "steered",
+      "confidence": 7.0,
+      "box": {
+        "left": 257,
+        "top": 1010,
+        "width": 83,
+        "height": 16
+      }
+    }
+  ]
+}

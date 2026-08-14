@@ -1,0 +1,1726 @@
+{
+  "file": "06.jpeg",
+  "full_text": "fotopub\n\nphotography\nfestival more\ndocumentar:\npefore 2014 _ COcumentary\n\\\nthen big change \\\nmore artistic younger team\n| (mid 20's)\n\nsomething new\n\nnew=birth=egg (object) @ |\n\negg Cracking=event\n\npororur\n“ee. next year\n1*\n\n7” UOROaLIP\n\ncracking —_\n\n-— the egg\ni again\n\nharder \\ LES\n\n(new is less\nNew every year) next year 2016\n\n\\\n\ncracking\ntheegg - ~\nagain\n\n\\\n\nnext year — 2017\n\n\\\n\n\\\n\nchain saw\n\ni\n\n¥,\n\nti\nharder ——\n\npe every year)\ngrat else?\nlocation: Dolenjska\nWine region\n\nCracking the egg\nWith a grape press\n\nae\n\nharder (new is less...)\n\ncracking _ —\n~~ destroy\n\nVY\n\nmust\ndestroy\nthe egg\n\nagain\n\nHarry Potter\n\nsaga\nbook 1\n\n“iS a wizard”\n1997 A must destroy\nere Voldemort\no*\n\nbook 2 /\n\nmust destroy\nVoldemort\n\nbook 3 /\n\nmust destroy\nVoldemort\n\nbook 4 /\n\nmust destroy\nVoldemort\n\nbook 5 /\nmust destroy\n_ - Voldemort\n\nin\n\n\\%\nv%\n\nbook 6\n\nmust destroy\nVoldemort\n\nmust\ndestroy the\nhorcruxes\n\nfe (objects)\n\\\n\n\\\n\naka soul storage\n\nbook 7\n\n<tustcestioy>:\nVoldemort\n\nFUTURE\n\n",
+  "words": [
+    {
+      "text": "fotopub",
+      "confidence": 48.0,
+      "box": {
+        "left": 41,
+        "top": 72,
+        "width": 62,
+        "height": 19
+      }
+    },
+    {
+      "text": "photography",
+      "confidence": 96.0,
+      "box": {
+        "left": 41,
+        "top": 112,
+        "width": 98,
+        "height": 22
+      }
+    },
+    {
+      "text": "festival",
+      "confidence": 96.0,
+      "box": {
+        "left": 61,
+        "top": 123,
+        "width": 54,
+        "height": 33
+      }
+    },
+    {
+      "text": "more",
+      "confidence": 45.0,
+      "box": {
+        "left": 214,
+        "top": 138,
+        "width": 40,
+        "height": 10
+      }
+    },
+    {
+      "text": "documentar:",
+      "confidence": 60.0,
+      "box": {
+        "left": 180,
+        "top": 153,
+        "width": 98,
+        "height": 14
+      }
+    },
+    {
+      "text": "pefore",
+      "confidence": 82.0,
+      "box": {
+        "left": 42,
+        "top": 168,
+        "width": 48,
+        "height": 16
+      }
+    },
+    {
+      "text": "2014",
+      "confidence": 87.0,
+      "box": {
+        "left": 96,
+        "top": 166,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "_",
+      "confidence": 61.0,
+      "box": {
+        "left": 145,
+        "top": 178,
+        "width": 36,
+        "height": 7
+      }
+    },
+    {
+      "text": "COcumentary",
+      "confidence": 29.0,
+      "box": {
+        "left": 188,
+        "top": 157,
+        "width": 100,
+        "height": 28
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 93.0,
+      "box": {
+        "left": 61,
+        "top": 189,
+        "width": 8,
+        "height": 17
+      }
+    },
+    {
+      "text": "then",
+      "confidence": 96.0,
+      "box": {
+        "left": 58,
+        "top": 212,
+        "width": 33,
+        "height": 13
+      }
+    },
+    {
+      "text": "big",
+      "confidence": 96.0,
+      "box": {
+        "left": 165,
+        "top": 210,
+        "width": 23,
+        "height": 16
+      }
+    },
+    {
+      "text": "change",
+      "confidence": 96.0,
+      "box": {
+        "left": 195,
+        "top": 210,
+        "width": 59,
+        "height": 16
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 30.0,
+      "box": {
+        "left": 263,
+        "top": 218,
+        "width": 33,
+        "height": 22
+      }
+    },
+    {
+      "text": "more",
+      "confidence": 96.0,
+      "box": {
+        "left": 42,
+        "top": 258,
+        "width": 37,
+        "height": 12
+      }
+    },
+    {
+      "text": "artistic",
+      "confidence": 94.0,
+      "box": {
+        "left": 85,
+        "top": 254,
+        "width": 54,
+        "height": 13
+      }
+    },
+    {
+      "text": "younger",
+      "confidence": 96.0,
+      "box": {
+        "left": 235,
+        "top": 253,
+        "width": 66,
+        "height": 19
+      }
+    },
+    {
+      "text": "team",
+      "confidence": 96.0,
+      "box": {
+        "left": 307,
+        "top": 251,
+        "width": 40,
+        "height": 12
+      }
+    },
+    {
+      "text": "|",
+      "confidence": 71.0,
+      "box": {
+        "left": 101,
+        "top": 275,
+        "width": 1,
+        "height": 13
+      }
+    },
+    {
+      "text": "(mid",
+      "confidence": 96.0,
+      "box": {
+        "left": 252,
+        "top": 270,
+        "width": 33,
+        "height": 15
+      }
+    },
+    {
+      "text": "20's)",
+      "confidence": 96.0,
+      "box": {
+        "left": 291,
+        "top": 270,
+        "width": 39,
+        "height": 16
+      }
+    },
+    {
+      "text": "something",
+      "confidence": 96.0,
+      "box": {
+        "left": 51,
+        "top": 297,
+        "width": 83,
+        "height": 17
+      }
+    },
+    {
+      "text": "new",
+      "confidence": 96.0,
+      "box": {
+        "left": 141,
+        "top": 301,
+        "width": 32,
+        "height": 10
+      }
+    },
+    {
+      "text": "new=birth=egg",
+      "confidence": 83.0,
+      "box": {
+        "left": 39,
+        "top": 341,
+        "width": 118,
+        "height": 16
+      }
+    },
+    {
+      "text": "(object)",
+      "confidence": 90.0,
+      "box": {
+        "left": 164,
+        "top": 341,
+        "width": 61,
+        "height": 16
+      }
+    },
+    {
+      "text": "@",
+      "confidence": 90.0,
+      "box": {
+        "left": 231,
+        "top": 341,
+        "width": 11,
+        "height": 16
+      }
+    },
+    {
+      "text": "|",
+      "confidence": 40.0,
+      "box": {
+        "left": 249,
+        "top": 359,
+        "width": 5,
+        "height": 6
+      }
+    },
+    {
+      "text": "egg",
+      "confidence": 93.0,
+      "box": {
+        "left": 60,
+        "top": 388,
+        "width": 28,
+        "height": 13
+      }
+    },
+    {
+      "text": "Cracking=event",
+      "confidence": 48.0,
+      "box": {
+        "left": 93,
+        "top": 382,
+        "width": 127,
+        "height": 19
+      }
+    },
+    {
+      "text": "pororur",
+      "confidence": 0.0,
+      "box": {
+        "left": 38,
+        "top": 416,
+        "width": 44,
+        "height": 14
+      }
+    },
+    {
+      "text": "“ee.",
+      "confidence": 15.0,
+      "box": {
+        "left": 38,
+        "top": 424,
+        "width": 40,
+        "height": 34
+      }
+    },
+    {
+      "text": "next",
+      "confidence": 96.0,
+      "box": {
+        "left": 112,
+        "top": 424,
+        "width": 32,
+        "height": 27
+      }
+    },
+    {
+      "text": "year",
+      "confidence": 96.0,
+      "box": {
+        "left": 153,
+        "top": 434,
+        "width": 34,
+        "height": 13
+      }
+    },
+    {
+      "text": "1*",
+      "confidence": 35.0,
+      "box": {
+        "left": 38,
+        "top": 453,
+        "width": 35,
+        "height": 14
+      }
+    },
+    {
+      "text": "7”",
+      "confidence": 40.0,
+      "box": {
+        "left": 356,
+        "top": 467,
+        "width": 17,
+        "height": 17
+      }
+    },
+    {
+      "text": "UOROaLIP",
+      "confidence": 9.0,
+      "box": {
+        "left": 359,
+        "top": 385,
+        "width": 13,
+        "height": 71
+      }
+    },
+    {
+      "text": "cracking",
+      "confidence": 89.0,
+      "box": {
+        "left": 132,
+        "top": 477,
+        "width": 69,
+        "height": 16
+      }
+    },
+    {
+      "text": "—_",
+      "confidence": 20.0,
+      "box": {
+        "left": 211,
+        "top": 472,
+        "width": 36,
+        "height": 10
+      }
+    },
+    {
+      "text": "-—",
+      "confidence": 6.0,
+      "box": {
+        "left": 82,
+        "top": 503,
+        "width": 38,
+        "height": 12
+      }
+    },
+    {
+      "text": "the",
+      "confidence": 90.0,
+      "box": {
+        "left": 137,
+        "top": 497,
+        "width": 24,
+        "height": 13
+      }
+    },
+    {
+      "text": "egg",
+      "confidence": 90.0,
+      "box": {
+        "left": 167,
+        "top": 500,
+        "width": 30,
+        "height": 13
+      }
+    },
+    {
+      "text": "i",
+      "confidence": 49.0,
+      "box": {
+        "left": 65,
+        "top": 515,
+        "width": 16,
+        "height": 18
+      }
+    },
+    {
+      "text": "again",
+      "confidence": 96.0,
+      "box": {
+        "left": 145,
+        "top": 517,
+        "width": 43,
+        "height": 16
+      }
+    },
+    {
+      "text": "harder",
+      "confidence": 96.0,
+      "box": {
+        "left": 38,
+        "top": 538,
+        "width": 46,
+        "height": 13
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 92.0,
+      "box": {
+        "left": 170,
+        "top": 542,
+        "width": 7,
+        "height": 22
+      }
+    },
+    {
+      "text": "LES",
+      "confidence": 20.0,
+      "box": {
+        "left": 209,
+        "top": 528,
+        "width": 94,
+        "height": 45
+      }
+    },
+    {
+      "text": "(new",
+      "confidence": 96.0,
+      "box": {
+        "left": 38,
+        "top": 558,
+        "width": 31,
+        "height": 15
+      }
+    },
+    {
+      "text": "is",
+      "confidence": 96.0,
+      "box": {
+        "left": 77,
+        "top": 562,
+        "width": 11,
+        "height": 10
+      }
+    },
+    {
+      "text": "less",
+      "confidence": 95.0,
+      "box": {
+        "left": 94,
+        "top": 559,
+        "width": 30,
+        "height": 13
+      }
+    },
+    {
+      "text": "New",
+      "confidence": 80.0,
+      "box": {
+        "left": 37,
+        "top": 581,
+        "width": 28,
+        "height": 11
+      }
+    },
+    {
+      "text": "every",
+      "confidence": 96.0,
+      "box": {
+        "left": 70,
+        "top": 582,
+        "width": 42,
+        "height": 13
+      }
+    },
+    {
+      "text": "year)",
+      "confidence": 96.0,
+      "box": {
+        "left": 117,
+        "top": 579,
+        "width": 38,
+        "height": 16
+      }
+    },
+    {
+      "text": "next",
+      "confidence": 96.0,
+      "box": {
+        "left": 167,
+        "top": 579,
+        "width": 33,
+        "height": 12
+      }
+    },
+    {
+      "text": "year",
+      "confidence": 96.0,
+      "box": {
+        "left": 206,
+        "top": 581,
+        "width": 34,
+        "height": 13
+      }
+    },
+    {
+      "text": "2016",
+      "confidence": 96.0,
+      "box": {
+        "left": 283,
+        "top": 579,
+        "width": 38,
+        "height": 13
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 93.0,
+      "box": {
+        "left": 190,
+        "top": 602,
+        "width": 7,
+        "height": 22
+      }
+    },
+    {
+      "text": "cracking",
+      "confidence": 93.0,
+      "box": {
+        "left": 178,
+        "top": 634,
+        "width": 69,
+        "height": 16
+      }
+    },
+    {
+      "text": "theegg",
+      "confidence": 91.0,
+      "box": {
+        "left": 182,
+        "top": 654,
+        "width": 61,
+        "height": 16
+      }
+    },
+    {
+      "text": "-",
+      "confidence": 47.0,
+      "box": {
+        "left": 257,
+        "top": 659,
+        "width": 6,
+        "height": 1
+      }
+    },
+    {
+      "text": "~",
+      "confidence": 33.0,
+      "box": {
+        "left": 274,
+        "top": 656,
+        "width": 7,
+        "height": 2
+      }
+    },
+    {
+      "text": "again",
+      "confidence": 96.0,
+      "box": {
+        "left": 191,
+        "top": 677,
+        "width": 43,
+        "height": 13
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 93.0,
+      "box": {
+        "left": 222,
+        "top": 700,
+        "width": 8,
+        "height": 22
+      }
+    },
+    {
+      "text": "next",
+      "confidence": 96.0,
+      "box": {
+        "left": 196,
+        "top": 736,
+        "width": 33,
+        "height": 13
+      }
+    },
+    {
+      "text": "year",
+      "confidence": 93.0,
+      "box": {
+        "left": 235,
+        "top": 739,
+        "width": 35,
+        "height": 13
+      }
+    },
+    {
+      "text": "—",
+      "confidence": 92.0,
+      "box": {
+        "left": 277,
+        "top": 743,
+        "width": 23,
+        "height": 1
+      }
+    },
+    {
+      "text": "2017",
+      "confidence": 96.0,
+      "box": {
+        "left": 308,
+        "top": 736,
+        "width": 37,
+        "height": 13
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 93.0,
+      "box": {
+        "left": 245,
+        "top": 761,
+        "width": 10,
+        "height": 29
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 93.0,
+      "box": {
+        "left": 256,
+        "top": 794,
+        "width": 6,
+        "height": 16
+      }
+    },
+    {
+      "text": "chain",
+      "confidence": 94.0,
+      "box": {
+        "left": 36,
+        "top": 612,
+        "width": 38,
+        "height": 14
+      }
+    },
+    {
+      "text": "saw",
+      "confidence": 96.0,
+      "box": {
+        "left": 81,
+        "top": 617,
+        "width": 32,
+        "height": 9
+      }
+    },
+    {
+      "text": "i",
+      "confidence": 32.0,
+      "box": {
+        "left": 37,
+        "top": 638,
+        "width": 30,
+        "height": 19
+      }
+    },
+    {
+      "text": "¥,",
+      "confidence": 47.0,
+      "box": {
+        "left": 40,
+        "top": 675,
+        "width": 12,
+        "height": 18
+      }
+    },
+    {
+      "text": "ti",
+      "confidence": 29.0,
+      "box": {
+        "left": 38,
+        "top": 692,
+        "width": 41,
+        "height": 16
+      }
+    },
+    {
+      "text": "harder",
+      "confidence": 67.0,
+      "box": {
+        "left": 36,
+        "top": 732,
+        "width": 47,
+        "height": 16
+      }
+    },
+    {
+      "text": "——",
+      "confidence": 66.0,
+      "box": {
+        "left": 97,
+        "top": 738,
+        "width": 34,
+        "height": 4
+      }
+    },
+    {
+      "text": "pe",
+      "confidence": 51.0,
+      "box": {
+        "left": 31,
+        "top": 769,
+        "width": 20,
+        "height": 37
+      }
+    },
+    {
+      "text": "every",
+      "confidence": 96.0,
+      "box": {
+        "left": 69,
+        "top": 779,
+        "width": 42,
+        "height": 13
+      }
+    },
+    {
+      "text": "year)",
+      "confidence": 96.0,
+      "box": {
+        "left": 117,
+        "top": 776,
+        "width": 39,
+        "height": 16
+      }
+    },
+    {
+      "text": "grat",
+      "confidence": 54.0,
+      "box": {
+        "left": 31,
+        "top": 800,
+        "width": 37,
+        "height": 37
+      }
+    },
+    {
+      "text": "else?",
+      "confidence": 96.0,
+      "box": {
+        "left": 75,
+        "top": 806,
+        "width": 42,
+        "height": 14
+      }
+    },
+    {
+      "text": "location:",
+      "confidence": 93.0,
+      "box": {
+        "left": 35,
+        "top": 836,
+        "width": 58,
+        "height": 17
+      }
+    },
+    {
+      "text": "Dolenjska",
+      "confidence": 60.0,
+      "box": {
+        "left": 104,
+        "top": 840,
+        "width": 79,
+        "height": 17
+      }
+    },
+    {
+      "text": "Wine",
+      "confidence": 82.0,
+      "box": {
+        "left": 34,
+        "top": 859,
+        "width": 32,
+        "height": 39
+      }
+    },
+    {
+      "text": "region",
+      "confidence": 96.0,
+      "box": {
+        "left": 73,
+        "top": 872,
+        "width": 49,
+        "height": 17
+      }
+    },
+    {
+      "text": "Cracking",
+      "confidence": 89.0,
+      "box": {
+        "left": 34,
+        "top": 902,
+        "width": 64,
+        "height": 18
+      }
+    },
+    {
+      "text": "the",
+      "confidence": 96.0,
+      "box": {
+        "left": 105,
+        "top": 904,
+        "width": 24,
+        "height": 13
+      }
+    },
+    {
+      "text": "egg",
+      "confidence": 96.0,
+      "box": {
+        "left": 136,
+        "top": 907,
+        "width": 29,
+        "height": 13
+      }
+    },
+    {
+      "text": "With",
+      "confidence": 96.0,
+      "box": {
+        "left": 34,
+        "top": 921,
+        "width": 27,
+        "height": 13
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 96.0,
+      "box": {
+        "left": 68,
+        "top": 926,
+        "width": 8,
+        "height": 10
+      }
+    },
+    {
+      "text": "grape",
+      "confidence": 95.0,
+      "box": {
+        "left": 82,
+        "top": 927,
+        "width": 47,
+        "height": 13
+      }
+    },
+    {
+      "text": "press",
+      "confidence": 95.0,
+      "box": {
+        "left": 135,
+        "top": 927,
+        "width": 44,
+        "height": 13
+      }
+    },
+    {
+      "text": "ae",
+      "confidence": 28.0,
+      "box": {
+        "left": 34,
+        "top": 951,
+        "width": 60,
+        "height": 43
+      }
+    },
+    {
+      "text": "harder",
+      "confidence": 88.0,
+      "box": {
+        "left": 32,
+        "top": 1014,
+        "width": 48,
+        "height": 20
+      }
+    },
+    {
+      "text": "(new",
+      "confidence": 88.0,
+      "box": {
+        "left": 87,
+        "top": 1021,
+        "width": 38,
+        "height": 15
+      }
+    },
+    {
+      "text": "is",
+      "confidence": 96.0,
+      "box": {
+        "left": 131,
+        "top": 1025,
+        "width": 12,
+        "height": 10
+      }
+    },
+    {
+      "text": "less...)",
+      "confidence": 93.0,
+      "box": {
+        "left": 149,
+        "top": 1021,
+        "width": 49,
+        "height": 16
+      }
+    },
+    {
+      "text": "cracking",
+      "confidence": 91.0,
+      "box": {
+        "left": 317,
+        "top": 626,
+        "width": 69,
+        "height": 20
+      }
+    },
+    {
+      "text": "_",
+      "confidence": 74.0,
+      "box": {
+        "left": 401,
+        "top": 641,
+        "width": 7,
+        "height": 1
+      }
+    },
+    {
+      "text": "—",
+      "confidence": 51.0,
+      "box": {
+        "left": 417,
+        "top": 638,
+        "width": 8,
+        "height": 2
+      }
+    },
+    {
+      "text": "~~",
+      "confidence": 62.0,
+      "box": {
+        "left": 290,
+        "top": 652,
+        "width": 25,
+        "height": 4
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 95.0,
+      "box": {
+        "left": 321,
+        "top": 655,
+        "width": 61,
+        "height": 16
+      }
+    },
+    {
+      "text": "VY",
+      "confidence": 56.0,
+      "box": {
+        "left": 323,
+        "top": 847,
+        "width": 67,
+        "height": 67
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 338,
+        "top": 925,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 327,
+        "top": 945,
+        "width": 61,
+        "height": 16
+      }
+    },
+    {
+      "text": "the",
+      "confidence": 96.0,
+      "box": {
+        "left": 326,
+        "top": 965,
+        "width": 25,
+        "height": 13
+      }
+    },
+    {
+      "text": "egg",
+      "confidence": 96.0,
+      "box": {
+        "left": 358,
+        "top": 969,
+        "width": 29,
+        "height": 13
+      }
+    },
+    {
+      "text": "again",
+      "confidence": 96.0,
+      "box": {
+        "left": 335,
+        "top": 989,
+        "width": 43,
+        "height": 13
+      }
+    },
+    {
+      "text": "Harry",
+      "confidence": 96.0,
+      "box": {
+        "left": 603,
+        "top": 72,
+        "width": 44,
+        "height": 16
+      }
+    },
+    {
+      "text": "Potter",
+      "confidence": 96.0,
+      "box": {
+        "left": 654,
+        "top": 72,
+        "width": 49,
+        "height": 14
+      }
+    },
+    {
+      "text": "saga",
+      "confidence": 96.0,
+      "box": {
+        "left": 629,
+        "top": 117,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "book",
+      "confidence": 96.0,
+      "box": {
+        "left": 565,
+        "top": 144,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "1",
+      "confidence": 96.0,
+      "box": {
+        "left": 612,
+        "top": 144,
+        "width": 3,
+        "height": 13
+      }
+    },
+    {
+      "text": "“iS",
+      "confidence": 72.0,
+      "box": {
+        "left": 586,
+        "top": 168,
+        "width": 26,
+        "height": 13
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 92.0,
+      "box": {
+        "left": 618,
+        "top": 171,
+        "width": 9,
+        "height": 10
+      }
+    },
+    {
+      "text": "wizard”",
+      "confidence": 92.0,
+      "box": {
+        "left": 633,
+        "top": 168,
+        "width": 59,
+        "height": 13
+      }
+    },
+    {
+      "text": "1997",
+      "confidence": 96.0,
+      "box": {
+        "left": 470,
+        "top": 187,
+        "width": 38,
+        "height": 13
+      }
+    },
+    {
+      "text": "A",
+      "confidence": 31.0,
+      "box": {
+        "left": 520,
+        "top": 165,
+        "width": 55,
+        "height": 31
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 584,
+        "top": 188,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 629,
+        "top": 188,
+        "width": 62,
+        "height": 16
+      }
+    },
+    {
+      "text": "ere",
+      "confidence": 17.0,
+      "box": {
+        "left": 395,
+        "top": 208,
+        "width": 75,
+        "height": 29
+      }
+    },
+    {
+      "text": "Voldemort",
+      "confidence": 96.0,
+      "box": {
+        "left": 595,
+        "top": 208,
+        "width": 84,
+        "height": 14
+      }
+    },
+    {
+      "text": "o*",
+      "confidence": 0.0,
+      "box": {
+        "left": 388,
+        "top": 231,
+        "width": 36,
+        "height": 15
+      }
+    },
+    {
+      "text": "book",
+      "confidence": 96.0,
+      "box": {
+        "left": 535,
+        "top": 252,
+        "width": 39,
+        "height": 14
+      }
+    },
+    {
+      "text": "2",
+      "confidence": 96.0,
+      "box": {
+        "left": 581,
+        "top": 253,
+        "width": 8,
+        "height": 13
+      }
+    },
+    {
+      "text": "/",
+      "confidence": 90.0,
+      "box": {
+        "left": 611,
+        "top": 233,
+        "width": 10,
+        "height": 33
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 554,
+        "top": 277,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 599,
+        "top": 277,
+        "width": 61,
+        "height": 16
+      }
+    },
+    {
+      "text": "Voldemort",
+      "confidence": 82.0,
+      "box": {
+        "left": 565,
+        "top": 296,
+        "width": 83,
+        "height": 14
+      }
+    },
+    {
+      "text": "book",
+      "confidence": 94.0,
+      "box": {
+        "left": 504,
+        "top": 362,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "3",
+      "confidence": 94.0,
+      "box": {
+        "left": 550,
+        "top": 362,
+        "width": 9,
+        "height": 13
+      }
+    },
+    {
+      "text": "/",
+      "confidence": 92.0,
+      "box": {
+        "left": 585,
+        "top": 329,
+        "width": 11,
+        "height": 36
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 523,
+        "top": 386,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 568,
+        "top": 386,
+        "width": 62,
+        "height": 16
+      }
+    },
+    {
+      "text": "Voldemort",
+      "confidence": 96.0,
+      "box": {
+        "left": 534,
+        "top": 406,
+        "width": 84,
+        "height": 13
+      }
+    },
+    {
+      "text": "book",
+      "confidence": 0.0,
+      "box": {
+        "left": 473,
+        "top": 471,
+        "width": 40,
+        "height": 13
+      }
+    },
+    {
+      "text": "4",
+      "confidence": 0.0,
+      "box": {
+        "left": 519,
+        "top": 471,
+        "width": 10,
+        "height": 13
+      }
+    },
+    {
+      "text": "/",
+      "confidence": 61.0,
+      "box": {
+        "left": 555,
+        "top": 467,
+        "width": 3,
+        "height": 10
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 493,
+        "top": 495,
+        "width": 38,
+        "height": 13
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 538,
+        "top": 495,
+        "width": 61,
+        "height": 16
+      }
+    },
+    {
+      "text": "Voldemort",
+      "confidence": 96.0,
+      "box": {
+        "left": 504,
+        "top": 515,
+        "width": 83,
+        "height": 13
+      }
+    },
+    {
+      "text": "book",
+      "confidence": 95.0,
+      "box": {
+        "left": 443,
+        "top": 575,
+        "width": 36,
+        "height": 18
+      }
+    },
+    {
+      "text": "5",
+      "confidence": 71.0,
+      "box": {
+        "left": 490,
+        "top": 580,
+        "width": 7,
+        "height": 13
+      }
+    },
+    {
+      "text": "/",
+      "confidence": 89.0,
+      "box": {
+        "left": 527,
+        "top": 549,
+        "width": 12,
+        "height": 36
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 462,
+        "top": 599,
+        "width": 39,
+        "height": 18
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 507,
+        "top": 604,
+        "width": 61,
+        "height": 16
+      }
+    },
+    {
+      "text": "_",
+      "confidence": 20.0,
+      "box": {
+        "left": 434,
+        "top": 636,
+        "width": 8,
+        "height": 2
+      }
+    },
+    {
+      "text": "-",
+      "confidence": 45.0,
+      "box": {
+        "left": 451,
+        "top": 634,
+        "width": 7,
+        "height": 2
+      }
+    },
+    {
+      "text": "Voldemort",
+      "confidence": 96.0,
+      "box": {
+        "left": 473,
+        "top": 623,
+        "width": 83,
+        "height": 14
+      }
+    },
+    {
+      "text": "in",
+      "confidence": 53.0,
+      "box": {
+        "left": 504,
+        "top": 647,
+        "width": 37,
+        "height": 24
+      }
+    },
+    {
+      "text": "\\%",
+      "confidence": 72.0,
+      "box": {
+        "left": 380,
+        "top": 487,
+        "width": 29,
+        "height": 13
+      }
+    },
+    {
+      "text": "v%",
+      "confidence": 17.0,
+      "box": {
+        "left": 391,
+        "top": 496,
+        "width": 29,
+        "height": 25
+      }
+    },
+    {
+      "text": "book",
+      "confidence": 96.0,
+      "box": {
+        "left": 412,
+        "top": 688,
+        "width": 39,
+        "height": 14
+      }
+    },
+    {
+      "text": "6",
+      "confidence": 96.0,
+      "box": {
+        "left": 458,
+        "top": 689,
+        "width": 9,
+        "height": 13
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 431,
+        "top": 713,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 476,
+        "top": 713,
+        "width": 62,
+        "height": 16
+      }
+    },
+    {
+      "text": "Voldemort",
+      "confidence": 96.0,
+      "box": {
+        "left": 442,
+        "top": 733,
+        "width": 84,
+        "height": 13
+      }
+    },
+    {
+      "text": "must",
+      "confidence": 96.0,
+      "box": {
+        "left": 658,
+        "top": 717,
+        "width": 39,
+        "height": 13
+      }
+    },
+    {
+      "text": "destroy",
+      "confidence": 96.0,
+      "box": {
+        "left": 604,
+        "top": 736,
+        "width": 62,
+        "height": 17
+      }
+    },
+    {
+      "text": "the",
+      "confidence": 96.0,
+      "box": {
+        "left": 672,
+        "top": 737,
+        "width": 25,
+        "height": 13
+      }
+    },
+    {
+      "text": "horcruxes",
+      "confidence": 92.0,
+      "box": {
+        "left": 615,
+        "top": 756,
+        "width": 82,
+        "height": 14
+      }
+    },
+    {
+      "text": "fe",
+      "confidence": 13.0,
+      "box": {
+        "left": 585,
+        "top": 771,
+        "width": 27,
+        "height": 46
+      }
+    },
+    {
+      "text": "(objects)",
+      "confidence": 96.0,
+      "box": {
+        "left": 626,
+        "top": 776,
+        "width": 70,
+        "height": 17
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 55.0,
+      "box": {
+        "left": 584,
+        "top": 814,
+        "width": 1,
+        "height": 18
+      }
+    },
+    {
+      "text": "\\",
+      "confidence": 93.0,
+      "box": {
+        "left": 585,
+        "top": 833,
+        "width": 7,
+        "height": 22
+      }
+    },
+    {
+      "text": "aka",
+      "confidence": 96.0,
+      "box": {
+        "left": 561,
+        "top": 861,
+        "width": 28,
+        "height": 13
+      }
+    },
+    {
+      "text": "soul",
+      "confidence": 96.0,
+      "box": {
+        "left": 595,
+        "top": 862,
+        "width": 32,
+        "height": 13
+      }
+    },
+    {
+      "text": "storage",
+      "confidence": 96.0,
+      "box": {
+        "left": 634,
+        "top": 863,
+        "width": 62,
+        "height": 15
+      }
+    },
+    {
+      "text": "book",
+      "confidence": 94.0,
+      "box": {
+        "left": 381,
+        "top": 797,
+        "width": 40,
+        "height": 14
+      }
+    },
+    {
+      "text": "7",
+      "confidence": 80.0,
+      "box": {
+        "left": 427,
+        "top": 798,
+        "width": 9,
+        "height": 12
+      }
+    },
+    {
+      "text": "<tustcestioy>:",
+      "confidence": 0.0,
+      "box": {
+        "left": 386,
+        "top": 818,
+        "width": 141,
+        "height": 37
+      }
+    },
+    {
+      "text": "Voldemort",
+      "confidence": 95.0,
+      "box": {
+        "left": 412,
+        "top": 841,
+        "width": 83,
+        "height": 14
+      }
+    },
+    {
+      "text": "FUTURE",
+      "confidence": 96.0,
+      "box": {
+        "left": 322,
+        "top": 1023,
+        "width": 70,
+        "height": 14
+      }
+    }
+  ]
+}

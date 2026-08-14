@@ -1,0 +1,16 @@
+{
+  "file": "043e4bfdd77cd4f86d04766030cdfba1.jpg",
+  "full_text": "i\n\n",
+  "words": [
+    {
+      "text": "i",
+      "confidence": 16.0,
+      "box": {
+        "left": 228,
+        "top": 13,
+        "width": 279,
+        "height": 701
+      }
+    }
+  ]
+}

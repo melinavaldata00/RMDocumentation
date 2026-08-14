@@ -1,0 +1,86 @@
+{
+  "file": "10.jpg",
+  "full_text": "PP anTHe . EGE. Gah\nirate. Core, Cowuntertorm\n\n",
+  "words": [
+    {
+      "text": "PP",
+      "confidence": 4.0,
+      "box": {
+        "left": 11,
+        "top": 191,
+        "width": 73,
+        "height": 84
+      }
+    },
+    {
+      "text": "anTHe",
+      "confidence": 0.0,
+      "box": {
+        "left": 89,
+        "top": 197,
+        "width": 211,
+        "height": 74
+      }
+    },
+    {
+      "text": ".",
+      "confidence": 35.0,
+      "box": {
+        "left": 287,
+        "top": 191,
+        "width": 28,
+        "height": 84
+      }
+    },
+    {
+      "text": "EGE.",
+      "confidence": 40.0,
+      "box": {
+        "left": 325,
+        "top": 197,
+        "width": 178,
+        "height": 72
+      }
+    },
+    {
+      "text": "Gah",
+      "confidence": 22.0,
+      "box": {
+        "left": 529,
+        "top": 196,
+        "width": 320,
+        "height": 73
+      }
+    },
+    {
+      "text": "irate.",
+      "confidence": 8.0,
+      "box": {
+        "left": 36,
+        "top": 261,
+        "width": 200,
+        "height": 72
+      }
+    },
+    {
+      "text": "Core,",
+      "confidence": 39.0,
+      "box": {
+        "left": 260,
+        "top": 270,
+        "width": 202,
+        "height": 63
+      }
+    },
+    {
+      "text": "Cowuntertorm",
+      "confidence": 36.0,
+      "box": {
+        "left": 485,
+        "top": 270,
+        "width": 448,
+        "height": 53
+      }
+    }
+  ]
+}

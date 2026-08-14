@@ -1,0 +1,13 @@
+immagine: 9cf20b3bb8fa7144b9fd95f75b971d35
+iterazioni: 10
+
+iter 1: 469 contorni
+iter 2: 354 contorni
+iter 3: 291 contorni
+iter 4: 216 contorni
+iter 5: 128 contorni
+iter 6: 73 contorni
+iter 7: 43 contorni
+iter 8: 30 contorni
+iter 9: 20 contorni
+iter 10: 14 contorni

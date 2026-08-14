@@ -1,0 +1,26 @@
+{
+  "file": "03.jpg",
+  "full_text": "Bi Gace\n\n",
+  "words": [
+    {
+      "text": "Bi",
+      "confidence": 66.0,
+      "box": {
+        "left": 333,
+        "top": 631,
+        "width": 56,
+        "height": 29
+      }
+    },
+    {
+      "text": "Gace",
+      "confidence": 19.0,
+      "box": {
+        "left": 333,
+        "top": 683,
+        "width": 56,
+        "height": 87
+      }
+    }
+  ]
+}

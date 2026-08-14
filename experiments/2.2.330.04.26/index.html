@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modular Path Construction Tool</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/dist/opentype.min.js"></script>
+  <style>
+    :root {
+  --panel-w: 290px;
+  --bg: #ffffff;
+  --panel: #f5f5f5;
+  --line: #d0d0d0;
+  --text: #171717;
+  --muted: #666;
+  --blue: #627cf0;
+  --red: #ff1208;
+}
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    #panel {
+      width: var(--panel-w);
+      background: var(--panel);
+      border-right: 1px solid var(--line);
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    #canvasWrap {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px;
+    }
+
+    h1 {
+      font-size: 20px;
+      line-height: 1.1;
+      margin: 0 0 14px 0;
+    }
+
+    h2 {
+      font-size: 13px;
+      margin: 18px 0 8px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .group { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cccccc;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .row input[type="range"] { flex: 1; }
+
+    .value {
+      width: 58px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .check input { margin: 0; }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      background: #1f1f1f;
+      color: white;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #000; }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <aside id="panel">
+    
+
+    <div class="group">
+      <label for="textInput">Text</label>
+      <input id="textInput" type="text" value="a" maxlength="8" />
+    </div>
+
+    <div class="group">
+      <label for="fontSize">Text size</label>
+      <div class="row">
+        <input id="fontSize" type="range" min="140" max="620" value="380" />
+        <span class="value" id="fontSizeVal">380</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="sampleStep">Module density</label>
+      <div class="row">
+        <input id="sampleStep" type="range" min="10" max="120" value="34" />
+        <span class="value" id="sampleStepVal">34</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="moduleLength">Module lenght</label>
+      <div class="row">
+        <input id="moduleLength" type="range" min="12" max="220" value="110" />
+        <span class="value" id="moduleLengthVal">110</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="moduleThickness">Module thickness</label>
+      <div class="row">
+        <input id="moduleThickness" type="range" min="8" max="180" value="64" />
+        <span class="value" id="moduleThicknessVal">64</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="innerCut">Vuoto interno modulo</label>
+      <div class="row">
+        <input id="innerCut" type="range" min="0" max="160" value="18" />
+        <span class="value" id="innerCutVal">18</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="jitterAmount">Jitter posizione</label>
+      <div class="row">
+        <input id="jitterAmount" type="range" min="0" max="80" value="0" />
+        <span class="value" id="jitterAmountVal">0</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="curveThreshold">Curve Threshold</label>
+      <div class="row">
+        <input id="curveThreshold" type="range" min="0" max="100" value="22" />
+        <span class="value" id="curveThresholdVal">22</span>
+      </div>
+    </div>
+
+    <div class="group">
+      <label for="essentialness">Shape essentials</label>
+      <div class="row">
+        <input id="essentialness" type="range" min="0" max="100" value="40" />
+        <span class="value" id="essentialnessVal">40</span>
+      </div>
+    </div>
+    </div>
+    </div>
+    <label class="check"><input id="showDiscs" type="checkbox" checked> Show disks</label>
+    <label class="check"><input id="showOriginal" type="checkbox"> Show original paths</label>
+    <label class="check"><input id="showAnchors" type="checkbox" checked> Show nodes</label>
+    <label class="check"><input id="showHandles" type="checkbox"> Show Bézier handlers</label>
+    <label class="check"><input id="mirrorHandles" type="checkbox"> Mirrored handlers</label>
+
+    <div class="buttons">
+      <button id="rebuildBtn">Rigenerate text</button>
+      <button id="resetShapeBtn">Reset text/button>
+      <button id="randomizeBtn">Path randomizer</button>
+      <button id="saveBtn">Save PNG</button>
+    </div>
+
+    <div class="status" id="statusBox">Loading font...</div>
+
+    </aside>
+
+  <main id="canvasWrap"></main>
+
+  <script>
+    let canvas;
+    let font = null;
+    let ui = {};
+    let contours = [];
+    let originalContours = [];
+    let activeTarget = null;
+    let hoveredTarget = null;
+    let needsRebuild = false;
+    let jitterSeed = 1;
+
+    const FONT_URL = 'https://cdn.jsdelivr.net/npm/@fontsource/source-serif-4/files/source-serif-4-latin-400-normal.woff';
+    const BG = [255, 255, 255];
+    const BLUE = [98, 124, 240];
+    const RED = [255, 18, 8];
+    const BASE_TRACKING = 0.15;
+    const BASE_LINE_HEIGHT = 1.32;
+    const NODE_MERGE_THRESHOLD = 6;
+    const COLLINEAR_EPSILON = 1.75;
+    const MIN_NODE_COUNT = 4;
+    const DEFAULT_ANCHOR_SIZE = 10;
+    const DEFAULT_HANDLE_SIZE = 7;
+    const DEFAULT_SELECTION_RADIUS = 14;
+
+    function setup() {
+      canvas = createCanvas(1120, 820);
+      canvas.parent('canvasWrap');
+      initUI();
+      loadVectorFont();
+    }
+
+    function draw() {
+      background(...BG);
+      drawFrame();
+
+      if (needsRebuild && font) {
+        rebuildText();
+        needsRebuild = false;
+      }
+
+      updateHoveredTarget();
+
+      if (ui.showOriginal.checked) drawOriginalGhost();
+      drawModularConstruction();
+      if (ui.showHandles.checked || ui.showAnchors.checked) drawEditors();
+    }
+
+    function initUI() {
+      const ids = [
+        'textInput',
+        'fontSize',
+        'sampleStep',
+        'moduleLength',
+        'moduleThickness',
+        'innerCut',
+        'jitterAmount',
+        'curveThreshold',
+        'essentialness',
+        'showDiscs',
+        'showOriginal',
+        'showAnchors',
+        'showHandles',
+        'mirrorHandles'
+      ];
+
+      ids.forEach(id => ui[id] = document.getElementById(id));
+
+      const liveInputs = [
+        'fontSize',
+        'sampleStep',
+        'moduleLength',
+        'moduleThickness',
+        'innerCut',
+        'jitterAmount',
+        'curveThreshold',
+        'essentialness'
+      ];
+
+      liveInputs.forEach(id => {
+        ui[id].addEventListener('input', () => {
+          syncLabels();
+          if (id === 'fontSize') needsRebuild = true;
+        });
+      });
+
+      ui.textInput.addEventListener('input', () => {
+        syncLabels();
+        needsRebuild = true;
+      });
+
+      ['showDiscs', 'showOriginal', 'showAnchors', 'showHandles', 'mirrorHandles'].forEach(id => {
+        ui[id].addEventListener('change', syncLabels);
+      });
+
+      document.getElementById('rebuildBtn').addEventListener('click', () => {
+        if (font) rebuildText();
+      });
+
+      document.getElementById('resetShapeBtn').addEventListener('click', resetShape);
+      document.getElementById('randomizeBtn').addEventListener('click', () => {
+        randomizePathGeometry();
+      });
+      document.getElementById('saveBtn').addEventListener('click', () => {
+        exportCleanPNG();
+      });
+
+      syncLabels();
+    }
+
+    function syncLabels() {
+      const pairs = [
+        ['fontSize', 'fontSizeVal'],
+        ['sampleStep', 'sampleStepVal'],
+        ['moduleLength', 'moduleLengthVal'],
+        ['moduleThickness', 'moduleThicknessVal'],
+        ['innerCut', 'innerCutVal'],
+        ['jitterAmount', 'jitterAmountVal'],
+        ['curveThreshold', 'curveThresholdVal'],
+        ['essentialness', 'essentialnessVal']
+      ];
+
+      pairs.forEach(([inputId, labelId]) => {
+        document.getElementById(labelId).textContent = String(Math.round(Number(ui[inputId].value)));
+      });
+    }
+
+    function setStatus(text) {
+      document.getElementById('statusBox').textContent = text;
+    }
+
+    function loadVectorFont() {
+      setStatus('Caricamento font vettoriale...');
+      opentype.load(FONT_URL, (err, loadedFont) => {
+        if (err) {
+          console.error(err);
+          setStatus('Errore nel caricamento del font. Apri il file con connessione attiva oppure sostituisci il font con uno locale.');
+          return;
+        }
+        font = loadedFont;
+        setStatus('Font caricato. Puoi trascinare nodi e maniglie Bézier.');
+        rebuildText();
+      });
+    }
+
+    function rebuildText() {
+      const rawText = (ui.textInput.value || 'a').slice(0, 8);
+      const lines = rawText.split(/\n/).filter(Boolean);
+      const safeLines = lines.length ? lines : ['a'];
+      const size = Number(ui.fontSize.value);
+      const tracking = size * BASE_TRACKING;
+      const lineHeight = size * BASE_LINE_HEIGHT;
+      const allContours = [];
+
+      safeLines.forEach((lineText, lineIndex) => {
+        const baselineY = lineIndex * lineHeight;
+        const path = font.getPath(lineText, 0, baselineY, size, { kerning: true, tracking });
+        const contourSet = pathToContours(path.commands);
+        contourSet.forEach(c => allContours.push(c));
+      });
+
+      if (!allContours.length) {
+        contours = [];
+        originalContours = [];
+        return;
+      }
+
+      const simplified = simplifyContours(allContours, Number(ui.essentialness.value));
+      const bounds = getContoursBounds(simplified);
+      const cx = (bounds.minX + bounds.maxX) * 0.5;
+      const cy = (bounds.minY + bounds.maxY) * 0.5;
+      const offsetX = width * 0.5 - cx;
+      const offsetY = height * 0.54 - cy;
+
+      contours = offsetContours(simplified, offsetX, offsetY);
+      originalContours = deepCopyContours(contours);
+      setStatus('Path rigenerato e semplificato.');
+    }
+
+    function resetShape() {
+      contours = deepCopyContours(originalContours);
+      syncLabels();
+    }
+
+    function pathToContours(commands) {
+      const cs = [];
+      let current = null;
+      let currentAnchor = null;
+
+      for (const cmd of commands) {
+        if (cmd.type === 'M') {
+          if (current && current.nodes.length) cs.push(current);
+          current = { closed: false, nodes: [] };
+          currentAnchor = { x: cmd.x, y: cmd.y, inX: cmd.x, inY: cmd.y, outX: cmd.x, outY: cmd.y };
+          current.nodes.push(currentAnchor);
+          continue;
+        }
+
+        if (!current || !currentAnchor) continue;
+
+        if (cmd.type === 'L') {
+          currentAnchor.outX = currentAnchor.x;
+          currentAnchor.outY = currentAnchor.y;
+          const nextAnchor = { x: cmd.x, y: cmd.y, inX: cmd.x, inY: cmd.y, outX: cmd.x, outY: cmd.y };
+          current.nodes.push(nextAnchor);
+          currentAnchor = nextAnchor;
+          continue;
+        }
+
+        if (cmd.type === 'C') {
+          currentAnchor.outX = cmd.x1;
+          currentAnchor.outY = cmd.y1;
+          const nextAnchor = { x: cmd.x, y: cmd.y, inX: cmd.x2, inY: cmd.y2, outX: cmd.x, outY: cmd.y };
+          current.nodes.push(nextAnchor);
+          currentAnchor = nextAnchor;
+          continue;
+        }
+
+        if (cmd.type === 'Q') {
+          const c1 = quadToCubic1(currentAnchor.x, currentAnchor.y, cmd.x1, cmd.y1, cmd.x, cmd.y);
+          const c2 = quadToCubic2(currentAnchor.x, currentAnchor.y, cmd.x1, cmd.y1, cmd.x, cmd.y);
+          currentAnchor.outX = c1.x;
+          currentAnchor.outY = c1.y;
+          const nextAnchor = { x: cmd.x, y: cmd.y, inX: c2.x, inY: c2.y, outX: cmd.x, outY: cmd.y };
+          current.nodes.push(nextAnchor);
+          currentAnchor = nextAnchor;
+          continue;
+        }
+
+        if (cmd.type === 'Z') {
+          current.closed = true;
+          if (current.nodes.length) {
+            const first = current.nodes[0];
+            const last = current.nodes[current.nodes.length - 1];
+            if (dist(first.x, first.y, last.x, last.y) < 0.001) current.nodes.pop();
+          }
+          cs.push(current);
+          current = null;
+          currentAnchor = null;
+        }
+      }
+
+      if (current && current.nodes.length) cs.push(current);
+      return cs;
+    }
+
+    function simplifyContours(cs, amount = 0) {
+      return cs
+        .map(contour => simplifyContour(contour, amount))
+        .filter(contour => contour.nodes.length >= 2);
+    }
+
+    function simplifyContour(contour, amount = 0) {
+      let nodes = contour.nodes.map(n => ({ ...n }));
+      const mergeThreshold = lerp(NODE_MERGE_THRESHOLD, 28, amount / 100);
+      const collinearTolerance = lerp(COLLINEAR_EPSILON, 10, amount / 100);
+      const densityThreshold = lerp(34, 120, amount / 100);
+      const handleScale = lerp(1, 0.15, amount / 100);
+      const targetMinNodes = max(3, round(lerp(MIN_NODE_COUNT, 3, amount / 100)));
+
+      nodes = mergeCloseNodes(nodes, contour.closed, mergeThreshold);
+      nodes = removeCollinearNodes(nodes, contour.closed, collinearTolerance, densityThreshold, targetMinNodes);
+      nodes = compressHandles(nodes, handleScale);
+      nodes = decimateNodes(nodes, contour.closed, amount, targetMinNodes);
+
+      return { closed: contour.closed, nodes };
+    }
+
+    function mergeCloseNodes(nodes, closed, threshold = NODE_MERGE_THRESHOLD) {
+      if (nodes.length < 3) return nodes;
+      const out = [];
+
+      for (let i = 0; i < nodes.length; i++) {
+        const prev = out[out.length - 1];
+        const curr = { ...nodes[i] };
+
+        if (!prev) {
+          out.push(curr);
+          continue;
+        }
+
+        if (dist(prev.x, prev.y, curr.x, curr.y) < threshold) {
+          prev.outX = curr.outX;
+          prev.outY = curr.outY;
+        } else {
+          out.push(curr);
+        }
+      }
+
+      if (closed && out.length > 2) {
+        const first = out[0];
+        const last = out[out.length - 1];
+        if (dist(first.x, first.y, last.x, last.y) < threshold) {
+          first.inX = last.inX;
+          first.inY = last.inY;
+          out.pop();
+        }
+      }
+
+      return out;
+    }
+
+    function removeCollinearNodes(nodes, closed, epsilon = COLLINEAR_EPSILON, densityThreshold = 34, targetMinNodes = MIN_NODE_COUNT) {
+      if (nodes.length < 3) return nodes;
+      const result = [];
+      const total = nodes.length;
+
+      for (let i = 0; i < total; i++) {
+        const prev = nodes[(i - 1 + total) % total];
+        const curr = nodes[i];
+        const next = nodes[(i + 1) % total];
+        const isEdgeNode = !closed && (i === 0 || i === total - 1);
+
+        if (isEdgeNode) {
+          result.push({ ...curr });
+          continue;
+        }
+
+        if (result.length + (total - i) <= targetMinNodes) {
+          result.push({ ...curr });
+          continue;
+        }
+
+        const currHasHandles = hasFreeHandle(curr);
+        const prevHasOut = handleDistance(prev.x, prev.y, prev.outX, prev.outY) > 0.5;
+        const nextHasIn = handleDistance(next.x, next.y, next.inX, next.inY) > 0.5;
+
+        if (currHasHandles || prevHasOut || nextHasIn) {
+          result.push({ ...curr });
+          continue;
+        }
+
+        const cross = triangleArea2(prev, curr, next);
+        const span = dist(prev.x, prev.y, next.x, next.y);
+        const currSpacing = dist(prev.x, prev.y, curr.x, curr.y) + dist(curr.x, curr.y, next.x, next.y);
+        const flatEnough = abs(cross) / max(1, span) < epsilon;
+        const tooDense = currSpacing < densityThreshold;
+
+        if (flatEnough && tooDense) continue;
+        result.push({ ...curr });
+      }
+
+      return result.length >= 2 ? result : nodes;
+    }
+
+    function hasFreeHandle(n) {
+      return handleDistance(n.x, n.y, n.inX, n.inY) > 0.5 || handleDistance(n.x, n.y, n.outX, n.outY) > 0.5;
+    }
+
+    function compressHandles(nodes, scale = 1) {
+      return nodes.map(n => ({
+        ...n,
+        inX: n.x + (n.inX - n.x) * scale,
+        inY: n.y + (n.inY - n.y) * scale,
+        outX: n.x + (n.outX - n.x) * scale,
+        outY: n.y + (n.outY - n.y) * scale
+      }));
+    }
+
+    function decimateNodes(nodes, closed, amount = 0, targetMinNodes = MIN_NODE_COUNT) {
+      if (amount < 55 || nodes.length <= targetMinNodes) return nodes;
+      const keepEvery = amount < 75 ? 2 : 3;
+      const out = nodes.filter((_, i) => i % keepEvery === 0);
+
+      if (!closed) {
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        if (out[0] !== first) out.unshift(first);
+        if (out[out.length - 1] !== last) out.push(last);
+      }
+
+      return out.length >= targetMinNodes ? out : nodes;
+    }
+
+    function handleDistance(x1, y1, x2, y2) {
+      return dist(x1, y1, x2, y2);
+    }
+
+    function triangleArea2(a, b, c) {
+      return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    }
+
+    function quadToCubic1(x0, y0, qx, qy, x1, y1) {
+      return { x: x0 + (2 / 3) * (qx - x0), y: y0 + (2 / 3) * (qy - y0) };
+    }
+
+    function quadToCubic2(x0, y0, qx, qy, x1, y1) {
+      return { x: x1 + (2 / 3) * (qx - x1), y: y1 + (2 / 3) * (qy - y1) };
+    }
+
+    function getContoursBounds(cs) {
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+
+      cs.forEach(c => {
+        c.nodes.forEach(n => {
+          const pts = [[n.x, n.y], [n.inX, n.inY], [n.outX, n.outY]];
+          pts.forEach(([x, y]) => {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          });
+        });
+      });
+
+      return { minX, minY, maxX, maxY };
+    }
+
+    function offsetContours(cs, dx, dy) {
+      return cs.map(c => ({
+        closed: c.closed,
+        nodes: c.nodes.map(n => ({
+          x: n.x + dx,
+          y: n.y + dy,
+          inX: n.inX + dx,
+          inY: n.inY + dy,
+          outX: n.outX + dx,
+          outY: n.outY + dy
+        }))
+      }));
+    }
+
+    function deepCopyContours(cs) {
+      return cs.map(c => ({ closed: c.closed, nodes: c.nodes.map(n => ({ ...n })) }));
+    }
+
+    function drawModularConstruction() {
+      const samples = sampleAllContours();
+      drawCurvatureBasedConstruction(samples);
+    }
+
+    function sampleAllContours() {
+      const step = max(6, Number(ui.sampleStep.value));
+      const out = [];
+
+      contours.forEach((contour, ci) => {
+        const pts = sampleContour(contour, step);
+        pts.forEach((p, i) => out.push({ ...p, contourIndex: ci, index: i }));
+      });
+
+      return out;
+    }
+
+    function randomizePathGeometry() {
+      if (!contours.length) return;
+
+      randomSeed(floor(random(1, 999999)) + jitterSeed);
+
+      contours.forEach(contour => {
+        contour.nodes.forEach((node, index) => {
+          const baseShift = random(18, 54);
+          const moveX = random(-baseShift, baseShift);
+          const moveY = random(-baseShift, baseShift);
+
+          node.x += moveX;
+          node.y += moveY;
+          node.inX += moveX;
+          node.inY += moveY;
+          node.outX += moveX;
+          node.outY += moveY;
+
+          const handleShift = baseShift * 0.8;
+          node.inX += random(-handleShift, handleShift);
+          node.inY += random(-handleShift, handleShift);
+          node.outX += random(-handleShift, handleShift);
+          node.outY += random(-handleShift, handleShift);
+
+          if (index % 2 === 0) {
+            node.x += random(-18, 18);
+            node.y += random(-18, 18);
+          }
+        });
+      });
+    }
+
+    function sampleContour(contour, spacing) {
+      const result = [];
+      const nodes = contour.nodes;
+      if (!nodes.length) return result;
+
+      for (let i = 0; i < nodes.length - 1; i++) {
+        sampleSegment(nodes[i], nodes[i + 1], spacing, result, false);
+      }
+
+      if (contour.closed && nodes.length > 1) {
+        sampleSegment(nodes[nodes.length - 1], nodes[0], spacing, result, true);
+      }
+
+      return result;
+    }
+
+    function sampleSegment(a, b, spacing, out, isClosingSegment) {
+      const approxLen = estimateBezierLength(a.x, a.y, a.outX, a.outY, b.inX, b.inY, b.x, b.y);
+      const count = max(2, floor(approxLen / spacing));
+
+      for (let i = 0; i <= count; i++) {
+        if (out.length && i === 0) continue;
+        const t = i / count;
+        const p = cubicPointObj(a, b, t);
+        const d = cubicTangentObj(a, b, t);
+        const mag = Math.hypot(d.x, d.y) || 1;
+        const tx = d.x / mag;
+        const ty = d.y / mag;
+        const nx = -ty;
+        const ny = tx;
+        const curvature = estimateSegmentCurvature(a, b, t);
+        out.push({ x: p.x, y: p.y, tx, ty, nx, ny, curvature, t, closing: isClosingSegment });
+      }
+    }
+
+    function cubicPointObj(a, b, t) {
+      return {
+        x: bezierPoint(a.x, a.outX, b.inX, b.x, t),
+        y: bezierPoint(a.y, a.outY, b.inY, b.y, t)
+      };
+    }
+
+    function cubicTangentObj(a, b, t) {
+      return {
+        x: bezierTangent(a.x, a.outX, b.inX, b.x, t),
+        y: bezierTangent(a.y, a.outY, b.inY, b.y, t)
+      };
+    }
+
+    function estimateBezierLength(x1, y1, cx1, cy1, cx2, cy2, x2, y2) {
+      let len = 0;
+      let px = x1;
+      let py = y1;
+      const steps = 24;
+
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const x = bezierPoint(x1, cx1, cx2, x2, t);
+        const y = bezierPoint(y1, cy1, cy2, y2, t);
+        len += dist(px, py, x, y);
+        px = x;
+        py = y;
+      }
+
+      return len;
+    }
+
+    function drawCurvatureBasedConstruction(samples) {
+      const moduleLength = Number(ui.moduleLength.value);
+      const moduleThickness = Number(ui.moduleThickness.value);
+      const innerCut = min(Number(ui.innerCut.value), moduleThickness - 1);
+      const discSize = 10;
+      const roundness = moduleThickness;
+      const jitterAmount = Number(ui.jitterAmount.value);
+      const threshold = Number(ui.curveThreshold.value) / 1000;
+
+      randomSeed(jitterSeed + 1000);
+      noStroke();
+
+      samples.forEach(s => {
+        const p = getShiftedSample(s, jitterAmount);
+        const angle = atan2(s.ty, s.tx);
+        const col = s.curvature > threshold ? RED : BLUE;
+
+        push();
+        translate(p.x, p.y);
+        rotate(angle);
+        fill(col[0], col[1], col[2]);
+        drawCapsule(0, 0, moduleLength, moduleThickness, roundness);
+
+        if (innerCut > 0) {
+          fill(BG[0], BG[1], BG[2]);
+          drawCapsule(
+            0,
+            0,
+            max(0, moduleLength - innerCut * 0.9),
+            max(0, moduleThickness - innerCut),
+            max(0, roundness - innerCut * 0.5)
+          );
+        }
+
+        if (ui.showDiscs.checked && discSize > 0) {
+          fill(255);
+          circle(-moduleLength * 0.5, 0, discSize * 2);
+          circle(moduleLength * 0.5, 0, discSize * 2);
+        }
+
+        pop();
+      });
+    }
+
+    function getShiftedSample(s, jitterAmount) {
+      const jx = random(-jitterAmount, jitterAmount);
+      const jy = random(-jitterAmount, jitterAmount);
+      return {
+        x: s.x + jx,
+        y: s.y + jy
+      };
+    }
+
+    function estimateSegmentCurvature(a, b, t) {
+      const dt = 0.035;
+      const t0 = max(0, t - dt);
+      const t1 = min(1, t + dt);
+      const d0 = cubicTangentObj(a, b, t0);
+      const d1 = cubicTangentObj(a, b, t1);
+      const a0 = atan2(d0.y, d0.x);
+      const a1 = atan2(d1.y, d1.x);
+      return abs(angleDifference(a1, a0));
+    }
+
+    function angleDifference(a, b) {
+      let diff = a - b;
+      while (diff > PI) diff -= TWO_PI;
+      while (diff < -PI) diff += TWO_PI;
+      return diff;
+    }
+
+    function exportCleanPNG() {
+      const prevOriginal = ui.showOriginal.checked;
+      const prevAnchors = ui.showAnchors.checked;
+      const prevHandles = ui.showHandles.checked;
+
+      ui.showOriginal.checked = false;
+      ui.showAnchors.checked = false;
+      ui.showHandles.checked = false;
+
+      redrawCleanExportFrame();
+      saveCanvas('modular-path-construction', 'png');
+
+      ui.showOriginal.checked = prevOriginal;
+      ui.showAnchors.checked = prevAnchors;
+      ui.showHandles.checked = prevHandles;
+    }
+
+    function redrawCleanExportFrame() {
+      background(...BG);
+      if (needsRebuild && font) {
+        rebuildText();
+        needsRebuild = false;
+      }
+      drawModularConstruction();
+    }
+
+    function drawCapsule(cx, cy, w, h, r) {
+      const rr = constrain(r, 0, min(abs(w), abs(h)) * 0.5);
+      rectMode(CENTER);
+      rect(cx, cy, max(1, w), max(1, h), rr);
+    }
+
+    function drawOverlapShadow() {
+    }
+
+    function drawOriginalGhost() {
+      push();
+      noFill();
+      stroke(120, 120, 120, 120);
+      strokeWeight(1.2);
+      strokeJoin(ROUND);
+      strokeCap(ROUND);
+      contours.forEach(contour => drawContourStroke(contour, createVector(0, 0)));
+      pop();
+    }
+
+    function drawContourStroke(contour, offset) {
+      const nodes = contour.nodes;
+      if (!nodes.length) return;
+
+      beginShape();
+      const first = nodes[0];
+      vertex(first.x + offset.x, first.y + offset.y);
+
+      for (let i = 0; i < nodes.length - 1; i++) {
+        const a = nodes[i];
+        const b = nodes[i + 1];
+        bezierVertex(
+          a.outX + offset.x,
+          a.outY + offset.y,
+          b.inX + offset.x,
+          b.inY + offset.y,
+          b.x + offset.x,
+          b.y + offset.y
+        );
+      }
+
+      if (contour.closed && nodes.length > 1) {
+        const last = nodes[nodes.length - 1];
+        bezierVertex(
+          last.outX + offset.x,
+          last.outY + offset.y,
+          first.inX + offset.x,
+          first.inY + offset.y,
+          first.x + offset.x,
+          first.y + offset.y
+        );
+        endShape(CLOSE);
+      } else {
+        endShape();
+      }
+    }
+
+    function drawEditors() {
+      contours.forEach((contour, ci) => {
+        contour.nodes.forEach((n, ni) => {
+          if (ui.showHandles.checked) {
+            drawHandlePoint(
+              n.inX,
+              n.inY,
+              DEFAULT_HANDLE_SIZE,
+              hoveredTarget && hoveredTarget.kind === 'in' && hoveredTarget.ci === ci && hoveredTarget.ni === ni
+            );
+            drawHandlePoint(
+              n.outX,
+              n.outY,
+              DEFAULT_HANDLE_SIZE,
+              hoveredTarget && hoveredTarget.kind === 'out' && hoveredTarget.ci === ci && hoveredTarget.ni === ni
+            );
+          }
+
+          if (ui.showAnchors.checked) {
+            drawAnchorPoint(
+              n.x,
+              n.y,
+              DEFAULT_ANCHOR_SIZE,
+              hoveredTarget && hoveredTarget.kind === 'anchor' && hoveredTarget.ci === ci && hoveredTarget.ni === ni
+            );
+          }
+        });
+      });
+    }
+
+    function drawAnchorPoint(x, y, d, hovered) {
+      stroke(56, 56, 56, hovered ? 230 : 170);
+      strokeWeight(1.1);
+      fill(hovered ? 255 : 248);
+      rectMode(CENTER);
+      rect(x, y, d, d, 1.5);
+    }
+
+    function drawHandlePoint(x, y, d, hovered) {
+      stroke(56, 56, 56, hovered ? 220 : 155);
+      strokeWeight(1);
+      fill(hovered ? 250 : 238);
+      circle(x, y, d);
+    }
+
+    function drawFrame() {
+      stroke(205);
+      strokeWeight(1);
+      line(36, 44, width - 36, 44);
+      line(36, height - 44, width - 36, height - 44);
+    }
+
+    function drawFooter() {
+    }
+
+    function updateHoveredTarget() {
+      hoveredTarget = null;
+      const r = DEFAULT_SELECTION_RADIUS;
+
+      for (let ci = contours.length - 1; ci >= 0; ci--) {
+        const contour = contours[ci];
+        for (let ni = contour.nodes.length - 1; ni >= 0; ni--) {
+          const n = contour.nodes[ni];
+
+          if (ui.showHandles.checked && dist(mouseX, mouseY, n.outX, n.outY) <= r) {
+            hoveredTarget = { kind: 'out', ci, ni };
+            return;
+          }
+
+          if (ui.showHandles.checked && dist(mouseX, mouseY, n.inX, n.inY) <= r) {
+            hoveredTarget = { kind: 'in', ci, ni };
+            return;
+          }
+
+          if (ui.showAnchors.checked && dist(mouseX, mouseY, n.x, n.y) <= r) {
+            hoveredTarget = { kind: 'anchor', ci, ni };
+            return;
+          }
+        }
+      }
+    }
+
+    function mousePressed() {
+      if (hoveredTarget) activeTarget = { ...hoveredTarget };
+    }
+
+    function mouseDragged() {
+      if (!activeTarget) return;
+      if (mouseX < 0 || mouseX > width || mouseY < 0 || mouseY > height) return;
+
+      const node = contours[activeTarget.ci].nodes[activeTarget.ni];
+
+      if (activeTarget.kind === 'anchor') {
+        const dx = mouseX - node.x;
+        const dy = mouseY - node.y;
+        node.x = mouseX;
+        node.y = mouseY;
+        node.inX += dx;
+        node.inY += dy;
+        node.outX += dx;
+        node.outY += dy;
+        return;
+      }
+
+      if (activeTarget.kind === 'in') {
+        node.inX = mouseX;
+        node.inY = mouseY;
+        if (ui.mirrorHandles.checked) {
+          node.outX = node.x + (node.x - mouseX);
+          node.outY = node.y + (node.y - mouseY);
+        }
+        return;
+      }
+
+      if (activeTarget.kind === 'out') {
+        node.outX = mouseX;
+        node.outY = mouseY;
+        if (ui.mirrorHandles.checked) {
+          node.inX = node.x + (node.x - mouseX);
+          node.inY = node.y + (node.y - mouseY);
+        }
+      }
+    }
+
+    function mouseReleased() {
+      activeTarget = null;
+    }
+  </script>
+</body>
+</html>

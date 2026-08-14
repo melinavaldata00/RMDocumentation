@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complex Pattern Text Sketch</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: rgba(255,255,255,0.94);
+      --line: #1f4fff;
+      --text: #1f4fff;
+      --muted: #5f6f9f;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+    }
+
+    canvas { display: block; }
+
+    #ui {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 320px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 14px;
+      z-index: 10;
+    }
+
+    #ui h1 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    #ui p {
+      margin: 0 0 14px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .control { margin-bottom: 12px; }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .value {
+      color: var(--muted);
+      font-size: 10px;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: #1f4fff;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      flex: 1;
+      height: 34px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    button:hover {
+      background: #1f4fff;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="ui"></div>
+
+  <script>
+    let gfx;
+    let textInput;
+    let modeSelect;
+    let sliders = {};
+    let valueSpans = {};
+
+    const state = {
+      text: 'CODE',
+      mode: 'dotCells',
+      margin: 50,
+      textScale: 0.48,
+      clarity: 1.08,
+      contrastBoost: 1.25,
+      threshold: 145,
+      gridCols: 16,
+      gridRows: 11,
+      strokeW: 2.1,
+      nodeSize: 7,
+      roundness: 0.34,
+      complexity: 0.55,
+      flow: 0.45,
+      textInfluence: 1.0,
+      jitter: 0.0,
+      fillBg: true,
+      dotOuter: 8,
+      dotInner: 3.2,
+      dotCellDensity: 5,
+      dotStyleMix: 0.55
+    };
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      pixelDensity(2);
+      noFill();
+      buildUI();
+      createMaskBuffer();
+    }
+
+    function draw() {
+      background(255);
+      drawPageFrame();
+
+      if (state.mode === 'dotCells') drawDotCells();
+      else if (state.mode === 'loopTiles') drawLoopTiles();
+      else if (state.mode === 'nodeWeave') drawNodeWeave();
+      else if (state.mode === 'twoPoint') drawTwoPoint();
+      else if (state.mode === 'ornamentDots') drawOrnamentDots();
+    }
+
+    function drawPageFrame() {
+      const pad = 28;
+      stroke(210, 220, 255);
+      strokeWeight(1);
+      if (state.fillBg) {
+        noStroke();
+        fill(255);
+        rect(pad, pad, width - pad * 2, height - pad * 2);
+        noFill();
+      }
+      stroke(210, 220, 255);
+      rect(pad, pad, width - pad * 2, height - pad * 2);
+    }
+
+    function createMaskBuffer() {
+      if (gfx) gfx.remove();
+      gfx = createGraphics(width, height);
+      gfx.pixelDensity(1);
+      gfx.background(0);
+      gfx.fill(255);
+      gfx.noStroke();
+
+      const usableW = width - state.margin * 2;
+      const usableH = height - state.margin * 2;
+      const textSize = min(usableW, usableH) * state.textScale;
+
+      gfx.textAlign(CENTER, CENTER);
+      gfx.textStyle(BOLD);
+      gfx.textSize(textSize);
+      gfx.textFont('Arial');
+      gfx.text(state.text, width / 2, height / 2);
+      gfx.loadPixels();
+    }
+
+    function maskValue(px, py) {
+      px = constrain(floor(px), 0, gfx.width - 1);
+      py = constrain(floor(py), 0, gfx.height - 1);
+      const idx = 4 * (py * gfx.width + px);
+      return gfx.pixels[idx] / 255;
+    }
+
+    function textField(px, py) {
+      const center = maskValue(px, py);
+      const blur1 = maskValue(px - 8, py) + maskValue(px + 8, py) + maskValue(px, py - 8) + maskValue(px, py + 8);
+      const blur2 = maskValue(px - 16, py - 16) + maskValue(px + 16, py - 16) + maskValue(px - 16, py + 16) + maskValue(px + 16, py + 16);
+      const raw = constrain(center * 0.72 + blur1 * 0.075 + blur2 * 0.018, 0, 1);
+      const edge = map(raw, 0.06, 0.88, 0, 1, true);
+      const shaped = pow(edge, max(0.12, 1.28 - state.clarity));
+      return constrain(shaped * state.contrastBoost, 0, 1);
+    }
+
+    function drawDotCells() {
+      const cols = state.gridCols;
+      const rows = state.gridRows;
+      const cellW = (width - state.margin * 2) / cols;
+      const cellH = (height - state.margin * 2) / rows;
+      const cell = min(cellW, cellH);
+      const x0 = (width - cols * cell) * 0.5;
+      const y0 = (height - rows * cell) * 0.5;
+      const sub = max(3, floor(state.dotCellDensity));
+
+      noStroke();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = x0 + col * cell;
+          const y = y0 + row * cell;
+          const cx = x + cell * 0.5;
+          const cy = y + cell * 0.5;
+          const t = textField(cx, cy) * state.textInfluence;
+
+          if (t > 0.1) {
+            drawDotGlyphCell(x, y, cell, sub, t, col, row);
+          } else {
+            drawBackgroundDotCell(x, y, cell, sub, col, row);
+          }
+        }
+      }
+    }
+
+    function drawDotGlyphCell(x, y, cell, sub, t, col, row) {
+      const outer = state.dotOuter * (0.55 + t * 0.75);
+      const inner = min(outer * 0.72, state.dotInner * (0.7 + t * 0.45));
+      const step = cell / sub;
+      const styleNoise = noise(col * 0.21 + 30, row * 0.21 + 90);
+      const style = pickDotStyle(t, styleNoise);
+
+      for (let gy = 0; gy < sub; gy++) {
+        for (let gx = 0; gx < sub; gx++) {
+          const px = x + (gx + 0.5) * step;
+          const py = y + (gy + 0.5) * step;
+          const local = textField(px, py) * state.textInfluence;
+          if (local < 0.08) continue;
+
+          const d = outer * (0.58 + local * 0.52);
+          const hole = inner * (0.45 + local * 0.45);
+          const n = noise(px * 0.02, py * 0.02);
+
+          fill(31, 79, 255);
+          if (style === 0) {
+            ellipse(px, py, d, d);
+            fill(255);
+            ellipse(px, py, hole, hole);
+          } else if (style === 1) {
+            ellipse(px, py, d, d);
+            if (n > 0.42) {
+              fill(255);
+              ellipse(px, py, hole * 0.82, hole * 0.82);
+            }
+          } else if (style === 2) {
+            const pairOffset = step * 0.16;
+            ellipse(px - pairOffset, py, d * 0.72, d * 0.72);
+            ellipse(px + pairOffset, py, d * 0.72, d * 0.72);
+            fill(255);
+            ellipse(px - pairOffset, py, hole * 0.45, hole * 0.45);
+            ellipse(px + pairOffset, py, hole * 0.45, hole * 0.45);
+          } else {
+            ellipse(px, py, d * 0.85, d * 0.85);
+            const satellite = d * 0.28;
+            ellipse(px - d * 0.52, py, satellite, satellite);
+            ellipse(px + d * 0.52, py, satellite, satellite);
+          }
+        }
+      }
+    }
+
+    function drawBackgroundDotCell(x, y, cell, sub, col, row) {
+      const step = cell / sub;
+      const quiet = noise(col * 0.17 + 5, row * 0.17 + 8);
+      const show = quiet < 0.16 + state.dotStyleMix * 0.12;
+      if (!show) return;
+
+      for (let gy = 0; gy < sub; gy++) {
+        for (let gx = 0; gx < sub; gx++) {
+          const px = x + (gx + 0.5) * step;
+          const py = y + (gy + 0.5) * step;
+          const n = noise(px * 0.02 + 50, py * 0.02 + 10);
+          if (n < 0.68) continue;
+          fill(120, 150, 255);
+          ellipse(px, py, state.dotInner * 0.48, state.dotInner * 0.48);
+        }
+      }
+    }
+
+    function pickDotStyle(t, n) {
+      if (t > 0.72) {
+        if (n < 0.28) return 0;
+        if (n < 0.56) return 1;
+        if (n < 0.8) return 2;
+        return 3;
+      }
+      if (t > 0.34) {
+        if (n < 0.4) return 0;
+        if (n < 0.72) return 2;
+        return 1;
+      }
+      return n < 0.5 ? 0 : 1;
+    }
+
+    function drawLoopTiles() {
+      const cols = state.gridCols;
+      const rows = state.gridRows;
+      const tileW = (width - state.margin * 2) / cols;
+      const tileH = (height - state.margin * 2) / rows;
+      const cell = min(tileW, tileH);
+      const x0 = (width - cols * cell) * 0.5;
+      const y0 = (height - rows * cell) * 0.5;
+      const r = cell * (0.18 + state.roundness * 0.16);
+      const nodeR = state.nodeSize * 0.5;
+
+      stroke(31, 79, 255);
+      strokeWeight(state.strokeW);
+      noFill();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = x0 + col * cell;
+          const y = y0 + row * cell;
+          const cx = x + cell * 0.5;
+          const cy = y + cell * 0.5;
+          const t = textField(cx, cy) * state.textInfluence;
+          const n = noise(col * 0.15, row * 0.15);
+          const mode = pickMode(t, n);
+          const jx = map(noise(col * 0.2 + 30, row * 0.2 + 10), 0, 1, -state.jitter, state.jitter) * cell;
+          const jy = map(noise(col * 0.2 + 60, row * 0.2 + 40), 0, 1, -state.jitter, state.jitter) * cell;
+
+          push();
+          translate(x + jx, y + jy);
+
+          if (t > 0.5) {
+            stroke(135, 165, 255);
+            strokeWeight(state.strokeW * 2.1);
+            if (mode === 0) drawHorizontalLoopTile(cell, r, nodeR);
+            else if (mode === 1) drawVerticalLoopTile(cell, r, nodeR);
+            else if (mode === 2) drawCrossLoopTile(cell, r, nodeR);
+            else drawCornerLoopTile(cell, r, nodeR, n);
+
+            stroke(15);
+            strokeWeight(state.strokeW * 0.9);
+            if (mode === 0) drawHorizontalLoopTile(cell, r, nodeR);
+            else if (mode === 1) drawVerticalLoopTile(cell, r, nodeR);
+            else if (mode === 2) drawCrossLoopTile(cell, r, nodeR);
+            else drawCornerLoopTile(cell, r, nodeR, n);
+          } else if (t > 0.22) {
+            stroke(70, 110, 255);
+            strokeWeight(state.strokeW * 1.4);
+            if (mode === 0) drawHorizontalLoopTile(cell, r, nodeR);
+            else if (mode === 1) drawVerticalLoopTile(cell, r, nodeR);
+            else if (mode === 2) drawCrossLoopTile(cell, r, nodeR);
+            else drawCornerLoopTile(cell, r, nodeR, n);
+          } else {
+            stroke(31, 79, 255);
+            strokeWeight(state.strokeW);
+            if (mode === 0) drawHorizontalLoopTile(cell, r, nodeR);
+            else if (mode === 1) drawVerticalLoopTile(cell, r, nodeR);
+            else if (mode === 2) drawCrossLoopTile(cell, r, nodeR);
+            else drawCornerLoopTile(cell, r, nodeR, n);
+          }
+
+          pop();
+        }
+      }
+    }
+
+    function drawHorizontalLoopTile(cell, r, nodeR) {
+      const y1 = cell * 0.34;
+      const y2 = cell * 0.66;
+      line(nodeR, y1, cell - nodeR, y1);
+      line(nodeR, y2, cell - nodeR, y2);
+      ellipse(nodeR, y1, nodeR * 2, nodeR * 2);
+      ellipse(cell - nodeR, y1, nodeR * 2, nodeR * 2);
+      ellipse(nodeR, y2, nodeR * 2, nodeR * 2);
+      ellipse(cell - nodeR, y2, nodeR * 2, nodeR * 2);
+      noFill();
+      arc(cell * 0.18, cell * 0.5, r * 2, r * 2, HALF_PI, PI + HALF_PI);
+      arc(cell * 0.82, cell * 0.5, r * 2, r * 2, -HALF_PI, HALF_PI);
+    }
+
+    function drawVerticalLoopTile(cell, r, nodeR) {
+      const x1 = cell * 0.34;
+      const x2 = cell * 0.66;
+      line(x1, nodeR, x1, cell - nodeR);
+      line(x2, nodeR, x2, cell - nodeR);
+      ellipse(x1, nodeR, nodeR * 2, nodeR * 2);
+      ellipse(x2, nodeR, nodeR * 2, nodeR * 2);
+      ellipse(x1, cell - nodeR, nodeR * 2, nodeR * 2);
+      ellipse(x2, cell - nodeR, nodeR * 2, nodeR * 2);
+      arc(cell * 0.5, cell * 0.18, r * 2, r * 2, 0, PI);
+      arc(cell * 0.5, cell * 0.82, r * 2, r * 2, PI, TWO_PI);
+    }
+
+    function drawCrossLoopTile(cell, r, nodeR) {
+      drawHorizontalLoopTile(cell, r, nodeR);
+      drawVerticalLoopTile(cell, r, nodeR);
+    }
+
+    function drawCornerLoopTile(cell, r, nodeR, n) {
+      const corner = floor(n * 4);
+      if (corner === 0) {
+        line(cell * 0.5, nodeR, cell * 0.5, cell * 0.62);
+        line(nodeR, cell * 0.5, cell * 0.62, cell * 0.5);
+        ellipse(cell * 0.5, nodeR, nodeR * 2, nodeR * 2);
+        ellipse(nodeR, cell * 0.5, nodeR * 2, nodeR * 2);
+        arc(cell * 0.5, cell * 0.5, r * 2.4, r * 2.4, PI, PI + HALF_PI);
+      } else if (corner === 1) {
+        line(cell * 0.5, nodeR, cell * 0.5, cell * 0.62);
+        line(cell * 0.38, cell * 0.5, cell - nodeR, cell * 0.5);
+        ellipse(cell * 0.5, nodeR, nodeR * 2, nodeR * 2);
+        ellipse(cell - nodeR, cell * 0.5, nodeR * 2, nodeR * 2);
+        arc(cell * 0.5, cell * 0.5, r * 2.4, r * 2.4, -HALF_PI, 0);
+      } else if (corner === 2) {
+        line(cell * 0.5, cell * 0.38, cell * 0.5, cell - nodeR);
+        line(cell * 0.38, cell * 0.5, cell - nodeR, cell * 0.5);
+        ellipse(cell * 0.5, cell - nodeR, nodeR * 2, nodeR * 2);
+        ellipse(cell - nodeR, cell * 0.5, nodeR * 2, nodeR * 2);
+        arc(cell * 0.5, cell * 0.5, r * 2.4, r * 2.4, 0, HALF_PI);
+      } else {
+        line(cell * 0.5, cell * 0.38, cell * 0.5, cell - nodeR);
+        line(nodeR, cell * 0.5, cell * 0.62, cell * 0.5);
+        ellipse(cell * 0.5, cell - nodeR, nodeR * 2, nodeR * 2);
+        ellipse(nodeR, cell * 0.5, nodeR * 2, nodeR * 2);
+        arc(cell * 0.5, cell * 0.5, r * 2.4, r * 2.4, HALF_PI, PI);
+      }
+    }
+
+    function drawNodeWeave() {
+      const cols = state.gridCols + 3;
+      const rows = state.gridRows + 2;
+      const step = min((width - state.margin * 2) / cols, (height - state.margin * 2) / rows);
+      const x0 = (width - (cols - 1) * step) * 0.5;
+      const y0 = (height - (rows - 1) * step) * 0.5;
+      const nodeR = state.nodeSize * 0.52;
+      const linkR = step * (0.2 + state.roundness * 0.15);
+
+      stroke(31, 79, 255);
+      strokeWeight(state.strokeW);
+      noFill();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = x0 + col * step;
+          const y = y0 + row * step;
+          const t = textField(x, y) * state.textInfluence;
+          const n = noise(col * 0.14 + 100, row * 0.14 + 50);
+          const dense = t > 0.14;
+
+          if (dense || n < 0.16 + state.complexity * 0.22) {
+            ellipse(x, y, nodeR * 2, nodeR * 2);
+          }
+
+          const rightT = textField(x + step * 0.5, y) * state.textInfluence;
+          const downT = textField(x, y + step * 0.5) * state.textInfluence;
+
+          if (col < cols - 1 && (rightT > 0.12 || noise(col * 0.2, row * 0.2) < 0.12 + state.flow * 0.18)) {
+            if (noise(col * 0.15 + 4, row * 0.15 + 2) < 0.5) {
+              line(x + nodeR, y, x + step - nodeR, y);
+            } else {
+              beginShape();
+              vertex(x + nodeR, y);
+              bezierVertex(x + step * 0.35, y, x + step * 0.15, y + linkR, x + step * 0.5, y + linkR);
+              bezierVertex(x + step * 0.85, y + linkR, x + step * 0.65, y, x + step - nodeR, y);
+              endShape();
+            }
+          }
+
+          if (row < rows - 1 && (downT > 0.12 || noise(col * 0.2 + 9, row * 0.2 + 7) < 0.12 + state.flow * 0.18)) {
+            if (noise(col * 0.15 + 20, row * 0.15 + 30) < 0.5) {
+              line(x, y + nodeR, x, y + step - nodeR);
+            } else {
+              beginShape();
+              vertex(x, y + nodeR);
+              bezierVertex(x, y + step * 0.35, x + linkR, y + step * 0.15, x + linkR, y + step * 0.5);
+              bezierVertex(x + linkR, y + step * 0.85, x, y + step * 0.65, x, y + step - nodeR);
+              endShape();
+            }
+          }
+        }
+      }
+    }
+
+    function drawTwoPoint() {
+      const cols = state.gridCols;
+      const rows = state.gridRows;
+      const cellW = (width - state.margin * 2) / cols;
+      const cellH = (height - state.margin * 2) / rows;
+      const cell = min(cellW, cellH);
+      const x0 = (width - cols * cell) * 0.5;
+      const y0 = (height - rows * cell) * 0.5;
+      const step = cell * 0.28;
+      const pts = max(3, floor(state.dotCellDensity) + 1);
+
+      noStroke();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = x0 + col * cell;
+          const y = y0 + row * cell;
+          const cx = x + cell * 0.5;
+          const cy = y + cell * 0.5;
+          const t = textField(cx, cy) * state.textInfluence;
+          const n = noise(col * 0.17 + 200, row * 0.17 + 50);
+
+          if (t > 0.08) {
+            const style = pickTwoPointStyle(t, n);
+            for (let gy = 0; gy < pts; gy++) {
+              for (let gx = 0; gx < pts; gx++) {
+                const px = cx + (gx - (pts - 1) / 2) * step;
+                const py = cy + (gy - (pts - 1) / 2) * step;
+                const local = textField(px, py) * state.textInfluence;
+                if (local < 0.14) continue;
+                drawTwoPointMark(px, py, style, gx, gy, pts, local);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function drawTwoPointMark(px, py, style, gx, gy, pts, local) {
+      const dBig = state.dotOuter * (0.34 + local * 0.72);
+      const dSmall = max(1.5, dBig * 0.28);
+      fill(31, 79, 255);
+
+      if (style === 0) {
+        ellipse(px, py, dBig * 0.55, dBig * 0.55);
+      } else if (style === 1) {
+        if (gy % 2 === 0 || gx === pts - 1) ellipse(px, py, dBig * 0.62, dBig * 0.62);
+      } else if (style === 2) {
+        if (gx % 2 === 0 || gy === pts - 1) ellipse(px, py, dBig * 0.62, dBig * 0.62);
+      } else if (style === 3) {
+        ellipse(px, py, dBig * 0.88, dBig * 0.88);
+      } else if (style === 4) {
+        ellipse(px, py, dBig * 0.82, dBig * 0.82);
+        fill(255);
+        ellipse(px, py, dBig * 0.38, dBig * 0.38);
+      } else if (style === 5) {
+        ellipse(px, py, dBig * 0.72, dBig * 0.72);
+        ellipse(px - dBig * 0.58, py, dSmall, dSmall);
+        ellipse(px + dBig * 0.58, py, dSmall, dSmall);
+      } else {
+        ellipse(px, py, dBig * 0.7, dBig * 0.7);
+      }
+    }
+
+    function pickTwoPointStyle(t, n) {
+      if (t > 0.72) {
+        if (n < 0.18) return 3;
+        if (n < 0.34) return 4;
+        if (n < 0.5) return 5;
+        if (n < 0.68) return 1;
+        return 2;
+      }
+      if (t > 0.36) {
+        if (n < 0.26) return 0;
+        if (n < 0.52) return 1;
+        if (n < 0.78) return 2;
+        return 5;
+      }
+      return n < 0.5 ? 0 : 1;
+    }
+
+    function drawOrnamentDots() {
+      const cols = state.gridCols;
+      const rows = state.gridRows;
+      const cellW = (width - state.margin * 2) / cols;
+      const cellH = (height - state.margin * 2) / rows;
+      const cell = min(cellW, cellH);
+      const x0 = (width - cols * cell) * 0.5;
+      const y0 = (height - rows * cell) * 0.5;
+      const sub = max(4, floor(state.dotCellDensity) + 1);
+      const step = cell / sub;
+
+      noStroke();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = x0 + col * cell;
+          const y = y0 + row * cell;
+          const cx = x + cell * 0.5;
+          const cy = y + cell * 0.5;
+          const t = textField(cx, cy) * state.textInfluence;
+
+          if (t > 0.1) {
+            for (let gy = 0; gy < sub; gy++) {
+              for (let gx = 0; gx < sub; gx++) {
+                const px = x + (gx + 0.5) * step;
+                const py = y + (gy + 0.5) * step;
+                const local = textField(px, py) * state.textInfluence;
+                if (local < 0.12) continue;
+                const n = noise(px * 0.018 + 300, py * 0.018 + 90);
+                drawOrnamentMark(px, py, local, n, step);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function drawOrnamentMark(px, py, local, n, step) {
+      const d = state.dotOuter * (0.46 + local * 0.66);
+      const ring = d * 0.78;
+      const hole = d * 0.34;
+      fill(31, 79, 255);
+
+      if (n < 0.24) {
+        ellipse(px, py, ring, ring);
+        fill(255);
+        ellipse(px, py, hole, hole);
+      } else if (n < 0.46) {
+        ellipse(px, py, d * 0.72, d * 0.72);
+        fill(255);
+        ellipse(px, py, d * 0.24, d * 0.24);
+        fill(31, 79, 255);
+        ellipse(px - d * 0.55, py, d * 0.18, d * 0.18);
+        ellipse(px + d * 0.55, py, d * 0.18, d * 0.18);
+      } else if (n < 0.68) {
+        const off = step * 0.18;
+        ellipse(px - off, py - off, d * 0.48, d * 0.48);
+        ellipse(px + off, py - off, d * 0.48, d * 0.48);
+        ellipse(px - off, py + off, d * 0.48, d * 0.48);
+        ellipse(px + off, py + off, d * 0.48, d * 0.48);
+      } else if (n < 0.84) {
+        ellipse(px, py, d * 0.8, d * 0.8);
+        fill(255);
+        ellipse(px, py, d * 0.32, d * 0.32);
+        fill(31, 79, 255);
+        ellipse(px, py - d * 0.62, d * 0.18, d * 0.18);
+        ellipse(px, py + d * 0.62, d * 0.18, d * 0.18);
+      } else {
+        ellipse(px, py, d * 0.82, d * 0.82);
+      }
+    }
+
+    function pickMode(t, n) {
+      const c = state.complexity;
+      if (t > 0.62) {
+        if (n < 0.5) return 2;
+        if (n < 0.75) return 0;
+        return 1;
+      }
+      if (t > 0.28) {
+        if (n < 0.32 + c * 0.15) return 3;
+        if (n < 0.6) return 0;
+        return 1;
+      }
+      if (n < 0.16 + c * 0.14) return 3;
+      return n < 0.58 ? 0 : 1;
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+      createMaskBuffer();
+    }
+
+    function buildUI() {
+      const ui = select('#ui');
+      ui.html('');
+
+      const title = createElement('h1', 'Complex Pattern Text Sketch');
+      title.parent(ui);
+
+      const intro = createP('New sketch with more complex patterns.');
+      intro.parent(ui);
+
+      const inputWrap = createDiv('').addClass('control');
+      inputWrap.parent(ui);
+      createElement('label', 'Text').parent(inputWrap);
+      textInput = createInput(state.text);
+      textInput.parent(inputWrap);
+      textInput.attribute('maxlength', '16');
+      textInput.input(() => {
+        state.text = textInput.value().toUpperCase() || 'CODE';
+        createMaskBuffer();
+      });
+
+      const modeWrap = createDiv('').addClass('control');
+      modeWrap.parent(ui);
+      createElement('label', 'Pattern mode').parent(modeWrap);
+      modeSelect = createSelect();
+      modeSelect.parent(modeWrap);
+      modeSelect.option('Dot cells', 'dotCells');
+      modeSelect.option('Loop tiles', 'loopTiles');
+      modeSelect.option('Node weave', 'nodeWeave');
+      modeSelect.option('TwoPoint', 'twoPoint');
+      modeSelect.option('Ornament dots', 'ornamentDots');
+      modeSelect.selected(state.mode);
+      modeSelect.changed(() => state.mode = modeSelect.value());
+
+      addSlider(ui, 'gridCols', 'Grid columns', 8, 28, state.gridCols, 1, createMaskBuffer);
+      addSlider(ui, 'gridRows', 'Grid rows', 6, 20, state.gridRows, 1, createMaskBuffer);
+      addSlider(ui, 'textScale', 'Text scale', 0.18, 0.82, state.textScale, 0.01, createMaskBuffer);
+      addSlider(ui, 'clarity', 'Letter clarity', 0, 1.6, state.clarity, 0.01);
+      addSlider(ui, 'contrastBoost', 'Letter contrast', 0.5, 1.8, state.contrastBoost, 0.01);
+      addSlider(ui, 'strokeW', 'Stroke weight', 0.8, 5, state.strokeW, 0.1);
+      addSlider(ui, 'nodeSize', 'Node size', 2, 18, state.nodeSize, 0.5);
+      addSlider(ui, 'dotOuter', 'Dot outer', 3, 14, state.dotOuter, 0.1);
+      addSlider(ui, 'dotInner', 'Dot inner', 0.8, 8, state.dotInner, 0.1);
+      addSlider(ui, 'dotCellDensity', 'Dot density', 3, 8, state.dotCellDensity, 1);
+      addSlider(ui, 'dotStyleMix', 'Dot style mix', 0, 1, state.dotStyleMix, 0.01);
+      addSlider(ui, 'roundness', 'Roundness', 0, 1, state.roundness, 0.01);
+      addSlider(ui, 'complexity', 'Complexity', 0, 1, state.complexity, 0.01);
+      addSlider(ui, 'flow', 'Flow', 0, 1, state.flow, 0.01);
+      addSlider(ui, 'textInfluence', 'Text influence', 0, 1.8, state.textInfluence, 0.01);
+      addSlider(ui, 'jitter', 'Jitter', 0, 0.35, state.jitter, 0.01);
+
+      const row = createDiv('').addClass('row');
+      row.parent(ui);
+
+      const randomBtn = createButton('Randomize');
+      randomBtn.parent(row);
+      randomBtn.mousePressed(randomizeValues);
+
+      const saveBtn = createButton('Save PNG');
+      saveBtn.parent(row);
+      saveBtn.mousePressed(() => saveCanvas('complex-pattern-text', 'png'));
+    }
+
+    function addSlider(parent, key, label, min, max, value, step, onInputExtra) {
+      const wrap = createDiv('').addClass('control');
+      wrap.parent(parent);
+
+      const row = createElement('label', '');
+      row.parent(wrap);
+      createSpan(label).parent(row);
+      const valueSpan = createSpan(formatValue(value));
+      valueSpan.parent(row);
+      valueSpan.addClass('value');
+      valueSpans[key] = valueSpan;
+
+      const slider = createSlider(min, max, value, step);
+      slider.parent(wrap);
+      slider.input(() => {
+        state[key] = slider.value();
+        valueSpans[key].html(formatValue(state[key]));
+        if (onInputExtra) onInputExtra();
+      });
+      sliders[key] = slider;
+    }
+
+    function formatValue(v) {
+      if (Math.abs(v - round(v)) < 0.0001) return String(round(v));
+      return Number(v).toFixed(2);
+    }
+
+    function randomizeValues() {
+      const modes = ['dotCells', 'loopTiles', 'nodeWeave', 'twoPoint', 'ornamentDots'];
+      state.mode = random(modes);
+      state.gridCols = floor(random(12, 26));
+      state.gridRows = floor(random(8, 18));
+      state.textScale = random(0.32, 0.68);
+      state.clarity = random(0.8, 1.35);
+      state.contrastBoost = random(1.0, 1.55);
+      state.strokeW = random(1.1, 3.2);
+      state.nodeSize = random(4, 10);
+      state.dotOuter = random(5, 11);
+      state.dotInner = random(1.8, 4.8);
+      state.dotCellDensity = floor(random(4, 7));
+      state.dotStyleMix = random(0.25, 0.9);
+      state.roundness = random(0.12, 0.85);
+      state.complexity = random(0.2, 0.95);
+      state.flow = random(0.15, 0.95);
+      state.textInfluence = random(0.5, 1.5);
+      state.jitter = random(0, 0.12);
+
+      modeSelect.selected(state.mode);
+      for (const key in sliders) {
+        sliders[key].value(state[key]);
+        valueSpans[key].html(formatValue(state[key]));
+      }
+      createMaskBuffer();
+    }
+  </script>
+</body>
+</html>

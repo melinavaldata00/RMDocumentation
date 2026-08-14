@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pattern Text System</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: rgba(255,255,255,0.92);
+      --line: #111111;
+      --text: #111111;
+      --muted: #666666;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+    }
+
+    canvas {
+      display: block;
+    }
+
+    #ui {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 320px;
+      max-height: calc(100vh - 32px);
+      overflow: auto;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 14px;
+      z-index: 10;
+    }
+
+    #ui h1 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    #ui p {
+      margin: 0 0 14px 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .control {
+      margin-bottom: 12px;
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .value {
+      color: var(--muted);
+      font-size: 10px;
+      min-width: 38px;
+      text-align: right;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      padding: 0 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      margin: 0;
+      accent-color: #111111;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      flex: 1;
+      height: 34px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    button:hover {
+      background: #111111;
+      color: #ffffff;
+    }
+
+    @media (max-width: 820px) {
+      #ui {
+        width: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="ui"></div>
+
+  <script>
+    let gfx;
+    let textInput;
+    let sliders = {};
+    let valueSpans = {};
+    let invertToggle;
+    let modeSelect;
+
+    const state = {
+      text: 'TEXT',
+      mode: 'squareMask',
+      cellSize: 18,
+      gap: 6,
+      margin: 26,
+      textScale: 0.43,
+      threshold: 140,
+      patternJitter: 0.0,
+      mergeChance: 0.58,
+      breakChance: 0.12,
+      noiseAmount: 0.1,
+      invert: true,
+      lineWeight: 2,
+      lineSpacing: 11,
+      segmentLength: 14,
+      blockCols: 10,
+      blockRows: 6,
+      dotSize: 4.5,
+      dotSpacing: 14,
+      gradientStrength: 0.85
+    };
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      pixelDensity(2);
+      noSmooth();
+      buildUI();
+      createMaskBuffer();
+    }
+
+    function draw() {
+        background(255);
+
+      if (state.mode === 'squareMask') {
+        drawSquarePattern();
+      } else if (state.mode === 'verticalLines') {
+        drawVerticalLinePattern();
+      } else if (state.mode === 'blocks') {
+        drawBlockPattern();
+      } else if (state.mode === 'dots') {
+        drawDotPattern();
+      }
+    }
+
+    function createMaskBuffer() {
+      if (gfx) gfx.remove();
+      gfx = createGraphics(width, height);
+      gfx.pixelDensity(1);
+      gfx.background(0);
+      gfx.fill(255);
+      gfx.noStroke();
+
+      const usableW = width - state.margin * 2;
+      const usableH = height - state.margin * 2;
+      const textSize = min(usableW, usableH) * state.textScale;
+
+      gfx.textAlign(CENTER, CENTER);
+      gfx.textStyle(BOLD);
+      gfx.textSize(textSize);
+      gfx.textFont('Arial');
+      gfx.text(state.text, width / 2, height / 2);
+      gfx.loadPixels();
+    }
+
+    function drawSquarePattern() {
+      const step = state.cellSize + state.gap;
+      const cols = floor((width - state.margin * 2) / step);
+      const rows = floor((height - state.margin * 2) / step);
+      const gridW = cols * step - state.gap;
+      const gridH = rows * step - state.gap;
+      const x0 = (width - gridW) * 0.5;
+      const y0 = (height - gridH) * 0.5;
+
+      noStroke();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = x0 + col * step;
+          const y = y0 + row * step;
+
+          const cx = floor(x + state.cellSize * 0.5);
+          const cy = floor(y + state.cellSize * 0.5);
+          const insideText = sampleMask(cx, cy);
+
+          const baseNoise = noise(col * 0.07, row * 0.07, frameCount * 0.002);
+          const disturb = map(baseNoise, 0, 1, -1, 1) * state.patternJitter * state.cellSize;
+          const shiftX = disturb;
+          const shiftY = -disturb * 0.25;
+
+          if (state.invert) {
+            fill(10);
+            rect(x + shiftX, y + shiftY, state.cellSize, state.cellSize, 1.5);
+
+            if (insideText) {
+              drawTextCell(x + shiftX, y + shiftY, col, row);
+            } else {
+                fill(255);;
+              const inner = state.cellSize * 0.26;
+              rect(
+                x + shiftX + (state.cellSize - inner) * 0.5,
+                y + shiftY + (state.cellSize - inner) * 0.5,
+                inner,
+                inner,
+                1
+              );
+            }
+          } else {
+            fill(255);
+            rect(x + shiftX, y + shiftY, state.cellSize, state.cellSize, 1.5);
+
+            if (insideText) {
+              drawTextCellLight(x + shiftX, y + shiftY, col, row);
+            } else {
+              fill(10);
+              const inner = state.cellSize * 0.26;
+              rect(
+                x + shiftX + (state.cellSize - inner) * 0.5,
+                y + shiftY + (state.cellSize - inner) * 0.5,
+                inner,
+                inner,
+                1
+              );
+            }
+          }
+        }
+      }
+    }
+
+    function drawVerticalLinePattern() {
+      const spacing = state.lineSpacing;
+      const lineCount = floor((width - state.margin * 2) / spacing);
+      const x0 = (width - (lineCount - 1) * spacing) * 0.5;
+      const yTop = state.margin;
+      const yBottom = height - state.margin;
+
+      stroke(10);
+      strokeWeight(state.lineWeight);
+      strokeCap(SQUARE);
+      noFill();
+
+      for (let i = 0; i < lineCount; i++) {
+        const x = x0 + i * spacing;
+        let cursorY = yTop;
+        while (cursorY < yBottom) {
+          const seg = state.segmentLength;
+          const sampleY = cursorY + seg * 0.5;
+          const insideText = sampleMask(x, sampleY);
+          const hNoise = noise(i * 0.08, cursorY * 0.01);
+
+          if (!insideText) {
+            line(x, cursorY, x, min(cursorY + seg, yBottom));
+          } else {
+            const modeNoise = noise(i * 0.16 + 50, cursorY * 0.03 + 10);
+
+            if (modeNoise < state.breakChance) {
+            } else if (modeNoise < state.mergeChance) {
+              const dir = noise(i * 0.12 + 100, cursorY * 0.02 + 30) > 0.5 ? 1 : -1;
+              const offset = spacing * 0.55;
+              const yy = cursorY + seg * 0.5;
+              line(x - offset * 0.25, yy, x + dir * offset, yy);
+            } else {
+              const inset = map(hNoise, 0, 1, 1, seg * 0.28);
+              line(x, cursorY + inset, x, min(cursorY + seg - inset, yBottom));
+            }
+          }
+
+          cursorY += seg + max(2, state.gap * 0.6);
+        }
+      }
+    }
+
+    function drawBlockPattern() {
+      const cols = state.blockCols;
+      const rows = state.blockRows;
+      const cellW = (width - state.margin * 2) / cols;
+      const cellH = (height - state.margin * 2) / rows;
+      const x0 = state.margin;
+      const y0 = state.margin;
+
+      stroke(10);
+      strokeWeight(1.2);
+      noFill();
+
+      for (let c = 0; c <= cols; c++) {
+        const x = x0 + c * cellW;
+        line(x, y0, x, y0 + rows * cellH);
+      }
+      for (let r = 0; r <= rows; r++) {
+        const y = y0 + r * cellH;
+        line(x0, y, x0 + cols * cellW, y);
+      }
+
+      noStroke();
+      fill(10);
+
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          const x = x0 + c * cellW;
+          const y = y0 + r * cellH;
+
+          const cx = x + cellW * 0.5;
+          const cy = y + cellH * 0.5;
+          const centerInside = sampleMask(cx, cy);
+          const topInside = sampleMask(cx, y + cellH * 0.22);
+          const bottomInside = sampleMask(cx, y + cellH * 0.78);
+          const leftInside = sampleMask(x + cellW * 0.22, cy);
+          const rightInside = sampleMask(x + cellW * 0.78, cy);
+          const tlInside = sampleMask(x + cellW * 0.24, y + cellH * 0.24);
+          const trInside = sampleMask(x + cellW * 0.76, y + cellH * 0.24);
+          const blInside = sampleMask(x + cellW * 0.24, y + cellH * 0.76);
+          const brInside = sampleMask(x + cellW * 0.76, y + cellH * 0.76);
+
+          const sampleCount =
+            (centerInside ? 1 : 0) +
+            (topInside ? 1 : 0) +
+            (bottomInside ? 1 : 0) +
+            (leftInside ? 1 : 0) +
+            (rightInside ? 1 : 0) +
+            (tlInside ? 1 : 0) +
+            (trInside ? 1 : 0) +
+            (blInside ? 1 : 0) +
+            (brInside ? 1 : 0);
+
+          const insideText = sampleCount >= 2;
+          const strongInside = sampleCount >= 5;
+          const horizontalBias = (leftInside ? 1 : 0) + (rightInside ? 1 : 0) + (centerInside ? 1 : 0);
+          const verticalBias = (topInside ? 1 : 0) + (bottomInside ? 1 : 0) + (centerInside ? 1 : 0);
+          const diagonalBiasA = (tlInside ? 1 : 0) + (brInside ? 1 : 0);
+          const diagonalBiasB = (trInside ? 1 : 0) + (blInside ? 1 : 0);
+          const n = noise(c * 0.31, r * 0.29);
+
+          if (insideText) {
+            if (strongInside) {
+              rect(x + cellW * 0.16, y + cellH * 0.16, cellW * 0.68, cellH * 0.68);
+            } else if (horizontalBias > verticalBias) {
+              rect(x + cellW * 0.08, y + cellH * 0.38, cellW * 0.84, cellH * 0.24);
+            } else if (verticalBias > horizontalBias) {
+              rect(x + cellW * 0.38, y + cellH * 0.08, cellW * 0.24, cellH * 0.84);
+            } else if (diagonalBiasA > diagonalBiasB) {
+              rect(x + cellW * 0.18, y + cellH * 0.18, cellW * 0.28, cellH * 0.28);
+              rect(x + cellW * 0.54, y + cellH * 0.54, cellW * 0.28, cellH * 0.28);
+            } else if (diagonalBiasB > diagonalBiasA) {
+              rect(x + cellW * 0.54, y + cellH * 0.18, cellW * 0.28, cellH * 0.28);
+              rect(x + cellW * 0.18, y + cellH * 0.54, cellW * 0.28, cellH * 0.28);
+            } else {
+              rect(x + cellW * 0.22, y + cellH * 0.22, cellW * 0.56, cellH * 0.56);
+            }
+
+            if (n < state.noiseAmount * 0.18) {
+            fill(255);;
+              rect(x + cellW * 0.42, y + cellH * 0.42, cellW * 0.16, cellH * 0.16);
+              fill(10);
+            }
+          } else {
+            if (n < state.breakChance * 0.16) {
+              rect(x + cellW * 0.42, y + cellH * 0.42, cellW * 0.16, cellH * 0.16);
+            }
+          }
+        }
+      }
+    }
+
+    function drawDotPattern() {
+      const spacing = state.dotSpacing;
+      const cols = floor((width - state.margin * 2) / spacing);
+      const rows = floor((height - state.margin * 2) / spacing);
+      const gridW = (cols - 1) * spacing;
+      const gridH = (rows - 1) * spacing;
+      const x0 = (width - gridW) * 0.5;
+      const y0 = (height - gridH) * 0.5;
+
+      noStroke();
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const x = x0 + col * spacing;
+          const y = y0 + row * spacing;
+          const insideText = sampleMask(x, y);
+          const gy = row / max(1, rows - 1);
+          const gx = col / max(1, cols - 1);
+          const grad = lerp(0.35, 1.8, gy * state.gradientStrength);
+          const n = noise(col * 0.09, row * 0.09);
+          let size = state.dotSize * grad * map(n, 0, 1, 0.78, 1.22);
+
+          if (insideText) {
+            size *= 1.8;
+            if (noise(col * 0.2 + 10, row * 0.2 + 20) < state.breakChance * 0.8) {
+              size *= 0.45;
+            }
+          }
+
+          const j = state.patternJitter * spacing * 0.35;
+          const jx = map(noise(col * 0.15 + 80, row * 0.15 + 40), 0, 1, -j, j);
+          const jy = map(noise(col * 0.15 + 120, row * 0.15 + 70), 0, 1, -j, j);
+
+          fill(10);
+          ellipse(x + jx, y + jy, size, size);
+        }
+      }
+    }
+
+    function drawTextCell(x, y, col, row) {
+        fill(255);;
+
+      const n1 = noise(col * 0.23 + 40, row * 0.17 + 20);
+      const n2 = noise(col * 0.11 + 90, row * 0.31 + 10);
+      const n3 = randomHash(col, row, 3.17);
+
+      const merged = n1 < state.mergeChance;
+      const broken = n2 < state.breakChance;
+      const noisy = n3 < state.noiseAmount;
+
+      if (broken) {
+        const w = state.cellSize * 0.14;
+        const h = state.cellSize * 0.88;
+        rect(x + state.cellSize * 0.43, y + state.cellSize * 0.06, w, h, 1);
+        return;
+      }
+
+      if (merged) {
+        const horizontal = noise(col * 0.19 + 3, row * 0.19 + 7) > 0.5;
+        if (horizontal) {
+          const h = state.cellSize * 0.14;
+          rect(x - state.gap * 0.55, y + state.cellSize * 0.43, state.cellSize + state.gap * 1.1, h, 1);
+        } else {
+          const w = state.cellSize * 0.14;
+          rect(x + state.cellSize * 0.43, y - state.gap * 0.55, w, state.cellSize + state.gap * 1.1, 1);
+        }
+      } else {
+        const inner = state.cellSize * 0.78;
+        rect(x + (state.cellSize - inner) * 0.5, y + (state.cellSize - inner) * 0.5, inner, inner, 1.5);
+      }
+
+      if (noisy) {
+        fill(10);
+        const dot = state.cellSize * 0.08;
+        rect(x + state.cellSize * 0.46, y + state.cellSize * 0.46, dot, dot);
+      }
+    }
+
+    function drawTextCellLight(x, y, col, row) {
+      fill(10);
+
+      const n1 = noise(col * 0.23 + 40, row * 0.17 + 20);
+      const n2 = noise(col * 0.11 + 90, row * 0.31 + 10);
+      const n3 = randomHash(col, row, 3.17);
+
+      const merged = n1 < state.mergeChance;
+      const broken = n2 < state.breakChance;
+      const noisy = n3 < state.noiseAmount;
+
+      if (broken) {
+        const w = state.cellSize * 0.14;
+        const h = state.cellSize * 0.88;
+        rect(x + state.cellSize * 0.43, y + state.cellSize * 0.06, w, h, 1);
+        return;
+      }
+
+      if (merged) {
+        const horizontal = noise(col * 0.19 + 3, row * 0.19 + 7) > 0.5;
+        if (horizontal) {
+          const h = state.cellSize * 0.14;
+          rect(x - state.gap * 0.55, y + state.cellSize * 0.43, state.cellSize + state.gap * 1.1, h, 1);
+        } else {
+          const w = state.cellSize * 0.14;
+          rect(x + state.cellSize * 0.43, y - state.gap * 0.55, w, state.cellSize + state.gap * 1.1, 1);
+        }
+      } else {
+        const inner = state.cellSize * 0.78;
+        rect(x + (state.cellSize - inner) * 0.5, y + (state.cellSize - inner) * 0.5, inner, inner, 1.5);
+      }
+
+      if (noisy) {
+        fill(255);
+        const dot = state.cellSize * 0.08;
+        rect(x + state.cellSize * 0.46, y + state.cellSize * 0.46, dot, dot);
+      }
+    }
+
+    function sampleMask(px, py) {
+      px = constrain(floor(px), 0, gfx.width - 1);
+      py = constrain(floor(py), 0, gfx.height - 1);
+      const idx = 4 * (py * gfx.width + px);
+      return gfx.pixels[idx] > state.threshold;
+    }
+
+    function randomHash(x, y, seed) {
+      const v = Math.sin(x * 127.1 + y * 311.7 + seed * 101.3) * 43758.5453123;
+      return v - Math.floor(v);
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+      createMaskBuffer();
+    }
+
+    function buildUI() {
+      const ui = select('#ui');
+      ui.html('');
+
+      const title = createElement('h1', 'Pattern Text System');
+      title.parent(ui);
+
+      const intro = createP('The prototype includes four pattern families: square grid, vertical lines, rectangular blocks, and dot field.');
+      intro.parent(ui);
+
+      const inputWrap = createDiv('').addClass('control');
+      inputWrap.parent(ui);
+      const inputLabel = createElement('label', 'Text');
+      inputLabel.parent(inputWrap);
+      textInput = createInput(state.text);
+      textInput.parent(inputWrap);
+      textInput.attribute('maxlength', '18');
+      textInput.input(() => {
+        state.text = textInput.value().toUpperCase() || 'TEXT';
+        createMaskBuffer();
+      });
+
+      const modeWrap = createDiv('').addClass('control');
+      modeWrap.parent(ui);
+      const modeLabel = createElement('label', 'Pattern mode');
+      modeLabel.parent(modeWrap);
+      modeSelect = createSelect();
+      modeSelect.parent(modeWrap);
+      modeSelect.style('width', '100%');
+      modeSelect.style('height', '34px');
+      modeSelect.option('Square mask', 'squareMask');
+      modeSelect.option('Vertical lines', 'verticalLines');
+      modeSelect.option('Rectangular blocks', 'blocks');
+      modeSelect.option('Dot field', 'dots');
+      modeSelect.selected(state.mode);
+      modeSelect.changed(() => {
+        state.mode = modeSelect.value();
+      });
+
+      addSlider(ui, 'cellSize', 'Cell size', 8, 34, state.cellSize, 1, () => createMaskBuffer());
+      addSlider(ui, 'gap', 'Gap', 2, 18, state.gap, 1, () => createMaskBuffer());
+      addSlider(ui, 'textScale', 'Text scale', 0.15, 0.72, state.textScale, 0.01, () => createMaskBuffer());
+      addSlider(ui, 'threshold', 'Mask threshold', 1, 254, state.threshold, 1, () => createMaskBuffer());
+      addSlider(ui, 'mergeChance', 'Merge', 0, 1, state.mergeChance, 0.01);
+      addSlider(ui, 'breakChance', 'Break', 0, 1, state.breakChance, 0.01);
+      addSlider(ui, 'noiseAmount', 'Noise', 0, 0.6, state.noiseAmount, 0.01);
+      addSlider(ui, 'patternJitter', 'Jitter', 0, 0.8, state.patternJitter, 0.01);
+      addSlider(ui, 'lineWeight', 'Line weight', 1, 8, state.lineWeight, 0.5);
+      addSlider(ui, 'lineSpacing', 'Line spacing', 6, 24, state.lineSpacing, 1);
+      addSlider(ui, 'segmentLength', 'Segment length', 6, 28, state.segmentLength, 1);
+      addSlider(ui, 'blockCols', 'Block columns', 4, 18, state.blockCols, 1);
+      addSlider(ui, 'blockRows', 'Block rows', 3, 14, state.blockRows, 1);
+      addSlider(ui, 'dotSize', 'Dot size', 1, 12, state.dotSize, 0.5);
+      addSlider(ui, 'dotSpacing', 'Dot spacing', 8, 28, state.dotSpacing, 1);
+      addSlider(ui, 'gradientStrength', 'Gradient', 0, 1.5, state.gradientStrength, 0.01);
+
+      const toggleWrap = createDiv('').addClass('control');
+      toggleWrap.parent(ui);
+      const toggleLabel = createElement('label', 'Invert pattern');
+      toggleLabel.parent(toggleWrap);
+      invertToggle = createCheckbox('', state.invert);
+      invertToggle.parent(toggleWrap);
+      invertToggle.changed(() => {
+        state.invert = invertToggle.checked();
+      });
+
+      const buttonRow = createDiv('').addClass('row');
+      buttonRow.parent(ui);
+
+      const randomBtn = createButton('Randomize');
+      randomBtn.parent(buttonRow);
+      randomBtn.mousePressed(randomizeValues);
+
+      const saveBtn = createButton('Save PNG');
+      saveBtn.parent(buttonRow);
+      saveBtn.mousePressed(() => {
+        saveCanvas('hofmann-pattern-text', 'png');
+      });
+    }
+
+    function addSlider(parent, key, label, min, max, value, step, onInputExtra) {
+      const wrap = createDiv('').addClass('control');
+      wrap.parent(parent);
+
+      const row = createElement('label', '');
+      row.parent(wrap);
+
+      const labelSpan = createSpan(label);
+      labelSpan.parent(row);
+
+      const valueSpan = createSpan(formatValue(value));
+      valueSpan.parent(row);
+      valueSpan.addClass('value');
+      valueSpans[key] = valueSpan;
+
+      const slider = createSlider(min, max, value, step);
+      slider.parent(wrap);
+      slider.input(() => {
+        state[key] = slider.value();
+        valueSpans[key].html(formatValue(state[key]));
+        if (onInputExtra) onInputExtra();
+      });
+      sliders[key] = slider;
+    }
+
+    function formatValue(v) {
+      if (Math.abs(v - round(v)) < 0.0001) return String(round(v));
+      return Number(v).toFixed(2);
+    }
+
+    function randomizeValues() {
+      state.cellSize = floor(random(10, 28));
+      state.gap = floor(random(3, 10));
+      state.textScale = random(0.22, 0.58);
+      state.threshold = floor(random(80, 190));
+      state.mergeChance = random(0.2, 0.9);
+      state.breakChance = random(0.02, 0.35);
+      state.noiseAmount = random(0, 0.25);
+      state.patternJitter = random(0, 0.35);
+      state.lineWeight = random(1, 4);
+      state.lineSpacing = floor(random(8, 18));
+      state.segmentLength = floor(random(8, 22));
+      state.blockCols = floor(random(6, 14));
+      state.blockRows = floor(random(4, 10));
+      state.dotSize = random(2, 8);
+      state.dotSpacing = floor(random(10, 20));
+      state.gradientStrength = random(0.3, 1.3);
+      state.invert = random() > 0.15;
+
+      const modes = ['squareMask', 'verticalLines', 'blocks', 'dots'];
+      state.mode = random(modes);
+
+      for (const key in sliders) {
+        sliders[key].value(state[key]);
+        valueSpans[key].html(formatValue(state[key]));
+      }
+
+      modeSelect.selected(state.mode);
+      invertToggle.checked(state.invert);
+      createMaskBuffer();
+    }
+  </script>
+</body>
+</html>

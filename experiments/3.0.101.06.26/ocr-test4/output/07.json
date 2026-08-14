@@ -1,0 +1,226 @@
+{
+  "file": "07.jpg",
+  "full_text": "EE tpi ee kage\nveg 4 Weta Ee\n\nr Eechay wae aN sapaarat\n= peeey noes tae NE de\n\nrel\n\nAr je\n",
+  "words": [
+    {
+      "text": "EE",
+      "confidence": 23.0,
+      "box": {
+        "left": 96,
+        "top": 217,
+        "width": 122,
+        "height": 55
+      }
+    },
+    {
+      "text": "tpi",
+      "confidence": 19.0,
+      "box": {
+        "left": 325,
+        "top": 214,
+        "width": 3,
+        "height": 1
+      }
+    },
+    {
+      "text": "ee",
+      "confidence": 20.0,
+      "box": {
+        "left": 344,
+        "top": 230,
+        "width": 30,
+        "height": 34
+      }
+    },
+    {
+      "text": "kage",
+      "confidence": 28.0,
+      "box": {
+        "left": 369,
+        "top": 221,
+        "width": 162,
+        "height": 59
+      }
+    },
+    {
+      "text": "veg",
+      "confidence": 0.0,
+      "box": {
+        "left": 6,
+        "top": 257,
+        "width": 46,
+        "height": 20
+      }
+    },
+    {
+      "text": "4",
+      "confidence": 29.0,
+      "box": {
+        "left": 139,
+        "top": 253,
+        "width": 59,
+        "height": 39
+      }
+    },
+    {
+      "text": "Weta",
+      "confidence": 0.0,
+      "box": {
+        "left": 205,
+        "top": 247,
+        "width": 127,
+        "height": 56
+      }
+    },
+    {
+      "text": "Ee",
+      "confidence": 29.0,
+      "box": {
+        "left": 461,
+        "top": 247,
+        "width": 62,
+        "height": 33
+      }
+    },
+    {
+      "text": "r",
+      "confidence": 0.0,
+      "box": {
+        "left": 95,
+        "top": 313,
+        "width": 10,
+        "height": 7
+      }
+    },
+    {
+      "text": "Eechay",
+      "confidence": 0.0,
+      "box": {
+        "left": 112,
+        "top": 297,
+        "width": 94,
+        "height": 39
+      }
+    },
+    {
+      "text": "wae",
+      "confidence": 32.0,
+      "box": {
+        "left": 244,
+        "top": 275,
+        "width": 84,
+        "height": 73
+      }
+    },
+    {
+      "text": "aN",
+      "confidence": 21.0,
+      "box": {
+        "left": 338,
+        "top": 288,
+        "width": 43,
+        "height": 71
+      }
+    },
+    {
+      "text": "sapaarat",
+      "confidence": 0.0,
+      "box": {
+        "left": 399,
+        "top": 284,
+        "width": 153,
+        "height": 79
+      }
+    },
+    {
+      "text": "=",
+      "confidence": 62.0,
+      "box": {
+        "left": 208,
+        "top": 302,
+        "width": 28,
+        "height": 49
+      }
+    },
+    {
+      "text": "peeey",
+      "confidence": 0.0,
+      "box": {
+        "left": 249,
+        "top": 317,
+        "width": 66,
+        "height": 60
+      }
+    },
+    {
+      "text": "noes",
+      "confidence": 37.0,
+      "box": {
+        "left": 339,
+        "top": 329,
+        "width": 47,
+        "height": 50
+      }
+    },
+    {
+      "text": "tae",
+      "confidence": 29.0,
+      "box": {
+        "left": 381,
+        "top": 333,
+        "width": 59,
+        "height": 41
+      }
+    },
+    {
+      "text": "NE",
+      "confidence": 13.0,
+      "box": {
+        "left": 406,
+        "top": 333,
+        "width": 136,
+        "height": 80
+      }
+    },
+    {
+      "text": "de",
+      "confidence": 86.0,
+      "box": {
+        "left": 565,
+        "top": 369,
+        "width": 31,
+        "height": 20
+      }
+    },
+    {
+      "text": "rel",
+      "confidence": 94.0,
+      "box": {
+        "left": 264,
+        "top": 384,
+        "width": 37,
+        "height": 17
+      }
+    },
+    {
+      "text": "Ar",
+      "confidence": 58.0,
+      "box": {
+        "left": 540,
+        "top": 419,
+        "width": 24,
+        "height": 11
+      }
+    },
+    {
+      "text": "je",
+      "confidence": 34.0,
+      "box": {
+        "left": 574,
+        "top": 418,
+        "width": 19,
+        "height": 17
+      }
+    }
+  ]
+}

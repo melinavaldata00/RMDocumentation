@@ -1,0 +1,46 @@
+{
+    "input_path": "/Users/melina/Desktop/tutto/HGK/Master Thesis /010626/4th meeting/ocr-test5 /input/02.jpg",
+    "page_index": null,
+    "dt_polys": [
+        [
+            [
+                102,
+                56
+            ],
+            [
+                235,
+                58
+            ],
+            [
+                234,
+                79
+            ],
+            [
+                102,
+                77
+            ]
+        ],
+        [
+            [
+                143,
+                35
+            ],
+            [
+                191,
+                35
+            ],
+            [
+                191,
+                57
+            ],
+            [
+                143,
+                57
+            ]
+        ]
+    ],
+    "dt_scores": [
+        0.8534009625336261,
+        0.9489336761439013
+    ]
+}

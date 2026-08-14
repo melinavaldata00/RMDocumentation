@@ -1,0 +1,26 @@
+{
+  "file": "15.webp",
+  "full_text": "Vt at\n",
+  "words": [
+    {
+      "text": "Vt",
+      "confidence": 42.0,
+      "box": {
+        "left": 19,
+        "top": 200,
+        "width": 232,
+        "height": 235
+      }
+    },
+    {
+      "text": "at",
+      "confidence": 49.0,
+      "box": {
+        "left": 305,
+        "top": 200,
+        "width": 293,
+        "height": 306
+      }
+    }
+  ]
+}

@@ -1,0 +1,1766 @@
+{
+  "file": "14.jpg",
+  "full_text": "“sr h &@ Fly a Lea oF t, Se\nee a\nEe ip ech 4 as wil dw i pyeeBA\n: v ng te i if Age OG 7s\nRg Fh ge AL q BR a~ Nn Sago arn\nis fe OG. het Wg S Sof BOM k apn\naud s g Gye BF oth\nwoth: 8 be Sy Fn omg o Al's\nyao og & Oovnj Ina iy.\nov © x o JOM “hee Byte\nee ae\nsee ee e aS ar ” th © 84a hey\ntial ne Ka t dg vpers kn,\nBAS qe Tag wpe O@ b> \"uy\nee Vom D YrpaM Fp ee\nan RH ould Bam ae\nPex wee a2 dceedo? Look\nae ~c elm UR. Mie\ngH pota ngs oT ust eden\n\nort have « ie a be,\n\nea] doe mo es A “a5 “Syp Ly\nsof’. Snic’ ys ¢7e |\nhe Pras, a me sO\nLO, 8 a gag nf OBS e979\nue Pjey. ay “ha gS Oa Rue\nsa ty; et a ay 0 fe Pore\n\nlay}\n",
+  "words": [
+    {
+      "text": "“sr",
+      "confidence": 0.0,
+      "box": {
+        "left": 7,
+        "top": 0,
+        "width": 72,
+        "height": 114
+      }
+    },
+    {
+      "text": "h",
+      "confidence": 83.0,
+      "box": {
+        "left": 194,
+        "top": 36,
+        "width": 25,
+        "height": 39
+      }
+    },
+    {
+      "text": "&@",
+      "confidence": 0.0,
+      "box": {
+        "left": 256,
+        "top": 37,
+        "width": 52,
+        "height": 52
+      }
+    },
+    {
+      "text": "Fly",
+      "confidence": 21.0,
+      "box": {
+        "left": 336,
+        "top": 21,
+        "width": 74,
+        "height": 63
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 57.0,
+      "box": {
+        "left": 439,
+        "top": 36,
+        "width": 30,
+        "height": 34
+      }
+    },
+    {
+      "text": "Lea",
+      "confidence": 24.0,
+      "box": {
+        "left": 491,
+        "top": 0,
+        "width": 75,
+        "height": 95
+      }
+    },
+    {
+      "text": "oF",
+      "confidence": 48.0,
+      "box": {
+        "left": 613,
+        "top": 3,
+        "width": 88,
+        "height": 95
+      }
+    },
+    {
+      "text": "t,",
+      "confidence": 39.0,
+      "box": {
+        "left": 731,
+        "top": 3,
+        "width": 41,
+        "height": 95
+      }
+    },
+    {
+      "text": "Se",
+      "confidence": 4.0,
+      "box": {
+        "left": 803,
+        "top": 7,
+        "width": 62,
+        "height": 59
+      }
+    },
+    {
+      "text": "ee",
+      "confidence": 25.0,
+      "box": {
+        "left": 149,
+        "top": 86,
+        "width": 559,
+        "height": 79
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 41.0,
+      "box": {
+        "left": 780,
+        "top": 73,
+        "width": 83,
+        "height": 64
+      }
+    },
+    {
+      "text": "Ee",
+      "confidence": 7.0,
+      "box": {
+        "left": 503,
+        "top": 138,
+        "width": 106,
+        "height": 115
+      }
+    },
+    {
+      "text": "ip",
+      "confidence": 50.0,
+      "box": {
+        "left": 638,
+        "top": 165,
+        "width": 36,
+        "height": 79
+      }
+    },
+    {
+      "text": "ech",
+      "confidence": 35.0,
+      "box": {
+        "left": 699,
+        "top": 165,
+        "width": 59,
+        "height": 79
+      }
+    },
+    {
+      "text": "4",
+      "confidence": 51.0,
+      "box": {
+        "left": 780,
+        "top": 129,
+        "width": 22,
+        "height": 83
+      }
+    },
+    {
+      "text": "as",
+      "confidence": 26.0,
+      "box": {
+        "left": 836,
+        "top": 167,
+        "width": 43,
+        "height": 57
+      }
+    },
+    {
+      "text": "wil",
+      "confidence": 47.0,
+      "box": {
+        "left": 903,
+        "top": 154,
+        "width": 73,
+        "height": 68
+      }
+    },
+    {
+      "text": "dw",
+      "confidence": 0.0,
+      "box": {
+        "left": 1004,
+        "top": 158,
+        "width": 91,
+        "height": 72
+      }
+    },
+    {
+      "text": "i",
+      "confidence": 46.0,
+      "box": {
+        "left": 1110,
+        "top": 177,
+        "width": 32,
+        "height": 37
+      }
+    },
+    {
+      "text": "pyeeBA",
+      "confidence": 0.0,
+      "box": {
+        "left": 1180,
+        "top": 174,
+        "width": 187,
+        "height": 55
+      }
+    },
+    {
+      "text": ":",
+      "confidence": 0.0,
+      "box": {
+        "left": 433,
+        "top": 252,
+        "width": 55,
+        "height": 132
+      }
+    },
+    {
+      "text": "v",
+      "confidence": 72.0,
+      "box": {
+        "left": 520,
+        "top": 278,
+        "width": 25,
+        "height": 28
+      }
+    },
+    {
+      "text": "ng",
+      "confidence": 39.0,
+      "box": {
+        "left": 572,
+        "top": 234,
+        "width": 69,
+        "height": 79
+      }
+    },
+    {
+      "text": "te",
+      "confidence": 33.0,
+      "box": {
+        "left": 699,
+        "top": 259,
+        "width": 96,
+        "height": 40
+      }
+    },
+    {
+      "text": "i",
+      "confidence": 0.0,
+      "box": {
+        "left": 839,
+        "top": 250,
+        "width": 93,
+        "height": 121
+      }
+    },
+    {
+      "text": "if",
+      "confidence": 65.0,
+      "box": {
+        "left": 992,
+        "top": 271,
+        "width": 27,
+        "height": 41
+      }
+    },
+    {
+      "text": "Age",
+      "confidence": 35.0,
+      "box": {
+        "left": 1060,
+        "top": 258,
+        "width": 168,
+        "height": 83
+      }
+    },
+    {
+      "text": "OG",
+      "confidence": 25.0,
+      "box": {
+        "left": 1262,
+        "top": 264,
+        "width": 69,
+        "height": 89
+      }
+    },
+    {
+      "text": "7s",
+      "confidence": 22.0,
+      "box": {
+        "left": 1365,
+        "top": 266,
+        "width": 64,
+        "height": 79
+      }
+    },
+    {
+      "text": "Rg",
+      "confidence": 56.0,
+      "box": {
+        "left": 297,
+        "top": 338,
+        "width": 76,
+        "height": 53
+      }
+    },
+    {
+      "text": "Fh",
+      "confidence": 5.0,
+      "box": {
+        "left": 393,
+        "top": 327,
+        "width": 35,
+        "height": 66
+      }
+    },
+    {
+      "text": "ge",
+      "confidence": 32.0,
+      "box": {
+        "left": 445,
+        "top": 341,
+        "width": 51,
+        "height": 59
+      }
+    },
+    {
+      "text": "AL",
+      "confidence": 69.0,
+      "box": {
+        "left": 529,
+        "top": 345,
+        "width": 45,
+        "height": 41
+      }
+    },
+    {
+      "text": "q",
+      "confidence": 66.0,
+      "box": {
+        "left": 621,
+        "top": 334,
+        "width": 23,
+        "height": 64
+      }
+    },
+    {
+      "text": "BR",
+      "confidence": 41.0,
+      "box": {
+        "left": 695,
+        "top": 336,
+        "width": 174,
+        "height": 59
+      }
+    },
+    {
+      "text": "a~",
+      "confidence": 24.0,
+      "box": {
+        "left": 891,
+        "top": 351,
+        "width": 118,
+        "height": 39
+      }
+    },
+    {
+      "text": "Nn",
+      "confidence": 12.0,
+      "box": {
+        "left": 984,
+        "top": 332,
+        "width": 29,
+        "height": 69
+      }
+    },
+    {
+      "text": "Sago",
+      "confidence": 15.0,
+      "box": {
+        "left": 1044,
+        "top": 349,
+        "width": 158,
+        "height": 59
+      }
+    },
+    {
+      "text": "arn",
+      "confidence": 48.0,
+      "box": {
+        "left": 1248,
+        "top": 336,
+        "width": 71,
+        "height": 66
+      }
+    },
+    {
+      "text": "is",
+      "confidence": 43.0,
+      "box": {
+        "left": 377,
+        "top": 392,
+        "width": 68,
+        "height": 105
+      }
+    },
+    {
+      "text": "fe",
+      "confidence": 30.0,
+      "box": {
+        "left": 475,
+        "top": 382,
+        "width": 52,
+        "height": 94
+      }
+    },
+    {
+      "text": "OG.",
+      "confidence": 6.0,
+      "box": {
+        "left": 512,
+        "top": 438,
+        "width": 140,
+        "height": 44
+      }
+    },
+    {
+      "text": "het",
+      "confidence": 36.0,
+      "box": {
+        "left": 708,
+        "top": 434,
+        "width": 83,
+        "height": 49
+      }
+    },
+    {
+      "text": "Wg",
+      "confidence": 34.0,
+      "box": {
+        "left": 833,
+        "top": 430,
+        "width": 219,
+        "height": 47
+      }
+    },
+    {
+      "text": "S",
+      "confidence": 56.0,
+      "box": {
+        "left": 1031,
+        "top": 404,
+        "width": 39,
+        "height": 91
+      }
+    },
+    {
+      "text": "Sof",
+      "confidence": 37.0,
+      "box": {
+        "left": 1099,
+        "top": 404,
+        "width": 69,
+        "height": 91
+      }
+    },
+    {
+      "text": "BOM",
+      "confidence": 0.0,
+      "box": {
+        "left": 1176,
+        "top": 408,
+        "width": 302,
+        "height": 74
+      }
+    },
+    {
+      "text": "k",
+      "confidence": 0.0,
+      "box": {
+        "left": 1364,
+        "top": 404,
+        "width": 24,
+        "height": 91
+      }
+    },
+    {
+      "text": "apn",
+      "confidence": 23.0,
+      "box": {
+        "left": 1417,
+        "top": 404,
+        "width": 62,
+        "height": 91
+      }
+    },
+    {
+      "text": "aud",
+      "confidence": 43.0,
+      "box": {
+        "left": 342,
+        "top": 480,
+        "width": 193,
+        "height": 76
+      }
+    },
+    {
+      "text": "s",
+      "confidence": 88.0,
+      "box": {
+        "left": 553,
+        "top": 507,
+        "width": 23,
+        "height": 27
+      }
+    },
+    {
+      "text": "g",
+      "confidence": 46.0,
+      "box": {
+        "left": 597,
+        "top": 510,
+        "width": 29,
+        "height": 51
+      }
+    },
+    {
+      "text": "Gye",
+      "confidence": 44.0,
+      "box": {
+        "left": 641,
+        "top": 493,
+        "width": 74,
+        "height": 61
+      }
+    },
+    {
+      "text": "BF",
+      "confidence": 17.0,
+      "box": {
+        "left": 772,
+        "top": 498,
+        "width": 127,
+        "height": 55
+      }
+    },
+    {
+      "text": "oth",
+      "confidence": 17.0,
+      "box": {
+        "left": 927,
+        "top": 490,
+        "width": 150,
+        "height": 54
+      }
+    },
+    {
+      "text": "woth:",
+      "confidence": 47.0,
+      "box": {
+        "left": 265,
+        "top": 581,
+        "width": 170,
+        "height": 56
+      }
+    },
+    {
+      "text": "8",
+      "confidence": 69.0,
+      "box": {
+        "left": 466,
+        "top": 576,
+        "width": 35,
+        "height": 45
+      }
+    },
+    {
+      "text": "be",
+      "confidence": 67.0,
+      "box": {
+        "left": 537,
+        "top": 579,
+        "width": 69,
+        "height": 58
+      }
+    },
+    {
+      "text": "Sy",
+      "confidence": 0.0,
+      "box": {
+        "left": 650,
+        "top": 577,
+        "width": 69,
+        "height": 51
+      }
+    },
+    {
+      "text": "Fn",
+      "confidence": 0.0,
+      "box": {
+        "left": 746,
+        "top": 573,
+        "width": 69,
+        "height": 48
+      }
+    },
+    {
+      "text": "omg",
+      "confidence": 88.0,
+      "box": {
+        "left": 849,
+        "top": 586,
+        "width": 115,
+        "height": 61
+      }
+    },
+    {
+      "text": "o",
+      "confidence": 43.0,
+      "box": {
+        "left": 993,
+        "top": 590,
+        "width": 29,
+        "height": 28
+      }
+    },
+    {
+      "text": "Al's",
+      "confidence": 44.0,
+      "box": {
+        "left": 1055,
+        "top": 576,
+        "width": 108,
+        "height": 53
+      }
+    },
+    {
+      "text": "yao",
+      "confidence": 3.0,
+      "box": {
+        "left": 177,
+        "top": 672,
+        "width": 141,
+        "height": 47
+      }
+    },
+    {
+      "text": "og",
+      "confidence": 13.0,
+      "box": {
+        "left": 379,
+        "top": 669,
+        "width": 105,
+        "height": 75
+      }
+    },
+    {
+      "text": "&",
+      "confidence": 0.0,
+      "box": {
+        "left": 514,
+        "top": 656,
+        "width": 32,
+        "height": 114
+      }
+    },
+    {
+      "text": "Oovnj",
+      "confidence": 0.0,
+      "box": {
+        "left": 582,
+        "top": 663,
+        "width": 190,
+        "height": 59
+      }
+    },
+    {
+      "text": "Ina",
+      "confidence": 48.0,
+      "box": {
+        "left": 795,
+        "top": 652,
+        "width": 148,
+        "height": 64
+      }
+    },
+    {
+      "text": "iy.",
+      "confidence": 31.0,
+      "box": {
+        "left": 991,
+        "top": 665,
+        "width": 100,
+        "height": 54
+      }
+    },
+    {
+      "text": "ov",
+      "confidence": 27.0,
+      "box": {
+        "left": 471,
+        "top": 744,
+        "width": 97,
+        "height": 38
+      }
+    },
+    {
+      "text": "©",
+      "confidence": 29.0,
+      "box": {
+        "left": 606,
+        "top": 751,
+        "width": 27,
+        "height": 27
+      }
+    },
+    {
+      "text": "x",
+      "confidence": 21.0,
+      "box": {
+        "left": 668,
+        "top": 756,
+        "width": 48,
+        "height": 26
+      }
+    },
+    {
+      "text": "o",
+      "confidence": 60.0,
+      "box": {
+        "left": 756,
+        "top": 753,
+        "width": 16,
+        "height": 28
+      }
+    },
+    {
+      "text": "JOM",
+      "confidence": 55.0,
+      "box": {
+        "left": 797,
+        "top": 737,
+        "width": 102,
+        "height": 46
+      }
+    },
+    {
+      "text": "“hee",
+      "confidence": 34.0,
+      "box": {
+        "left": 900,
+        "top": 687,
+        "width": 142,
+        "height": 113
+      }
+    },
+    {
+      "text": "Byte",
+      "confidence": 8.0,
+      "box": {
+        "left": 1083,
+        "top": 725,
+        "width": 280,
+        "height": 79
+      }
+    },
+    {
+      "text": "ee",
+      "confidence": 27.0,
+      "box": {
+        "left": 525,
+        "top": 813,
+        "width": 585,
+        "height": 70
+      }
+    },
+    {
+      "text": "ae",
+      "confidence": 20.0,
+      "box": {
+        "left": 1284,
+        "top": 811,
+        "width": 68,
+        "height": 67
+      }
+    },
+    {
+      "text": "see",
+      "confidence": 20.0,
+      "box": {
+        "left": 309,
+        "top": 851,
+        "width": 110,
+        "height": 114
+      }
+    },
+    {
+      "text": "ee",
+      "confidence": 43.0,
+      "box": {
+        "left": 466,
+        "top": 902,
+        "width": 90,
+        "height": 59
+      }
+    },
+    {
+      "text": "e",
+      "confidence": 65.0,
+      "box": {
+        "left": 550,
+        "top": 917,
+        "width": 17,
+        "height": 11
+      }
+    },
+    {
+      "text": "aS",
+      "confidence": 19.0,
+      "box": {
+        "left": 603,
+        "top": 903,
+        "width": 69,
+        "height": 40
+      }
+    },
+    {
+      "text": "ar",
+      "confidence": 19.0,
+      "box": {
+        "left": 703,
+        "top": 906,
+        "width": 64,
+        "height": 42
+      }
+    },
+    {
+      "text": "”",
+      "confidence": 53.0,
+      "box": {
+        "left": 814,
+        "top": 886,
+        "width": 22,
+        "height": 39
+      }
+    },
+    {
+      "text": "th",
+      "confidence": 70.0,
+      "box": {
+        "left": 868,
+        "top": 882,
+        "width": 50,
+        "height": 101
+      }
+    },
+    {
+      "text": "©",
+      "confidence": 80.0,
+      "box": {
+        "left": 953,
+        "top": 909,
+        "width": 16,
+        "height": 32
+      }
+    },
+    {
+      "text": "84a",
+      "confidence": 31.0,
+      "box": {
+        "left": 1003,
+        "top": 904,
+        "width": 110,
+        "height": 75
+      }
+    },
+    {
+      "text": "hey",
+      "confidence": 33.0,
+      "box": {
+        "left": 1145,
+        "top": 856,
+        "width": 113,
+        "height": 111
+      }
+    },
+    {
+      "text": "tial",
+      "confidence": 34.0,
+      "box": {
+        "left": 304,
+        "top": 966,
+        "width": 164,
+        "height": 61
+      }
+    },
+    {
+      "text": "ne",
+      "confidence": 54.0,
+      "box": {
+        "left": 509,
+        "top": 935,
+        "width": 104,
+        "height": 90
+      }
+    },
+    {
+      "text": "Ka",
+      "confidence": 54.0,
+      "box": {
+        "left": 641,
+        "top": 967,
+        "width": 91,
+        "height": 49
+      }
+    },
+    {
+      "text": "t",
+      "confidence": 30.0,
+      "box": {
+        "left": 765,
+        "top": 975,
+        "width": 25,
+        "height": 27
+      }
+    },
+    {
+      "text": "dg",
+      "confidence": 42.0,
+      "box": {
+        "left": 824,
+        "top": 959,
+        "width": 71,
+        "height": 54
+      }
+    },
+    {
+      "text": "vpers",
+      "confidence": 21.0,
+      "box": {
+        "left": 930,
+        "top": 964,
+        "width": 124,
+        "height": 62
+      }
+    },
+    {
+      "text": "kn,",
+      "confidence": 19.0,
+      "box": {
+        "left": 1077,
+        "top": 975,
+        "width": 114,
+        "height": 61
+      }
+    },
+    {
+      "text": "BAS",
+      "confidence": 81.0,
+      "box": {
+        "left": 518,
+        "top": 1049,
+        "width": 131,
+        "height": 76
+      }
+    },
+    {
+      "text": "qe",
+      "confidence": 62.0,
+      "box": {
+        "left": 695,
+        "top": 1083,
+        "width": 50,
+        "height": 34
+      }
+    },
+    {
+      "text": "Tag",
+      "confidence": 67.0,
+      "box": {
+        "left": 782,
+        "top": 1074,
+        "width": 109,
+        "height": 54
+      }
+    },
+    {
+      "text": "wpe",
+      "confidence": 26.0,
+      "box": {
+        "left": 927,
+        "top": 1062,
+        "width": 109,
+        "height": 55
+      }
+    },
+    {
+      "text": "O@",
+      "confidence": 19.0,
+      "box": {
+        "left": 1061,
+        "top": 1069,
+        "width": 79,
+        "height": 36
+      }
+    },
+    {
+      "text": "b>",
+      "confidence": 0.0,
+      "box": {
+        "left": 1188,
+        "top": 1060,
+        "width": 131,
+        "height": 79
+      }
+    },
+    {
+      "text": "\"uy",
+      "confidence": 66.0,
+      "box": {
+        "left": 1372,
+        "top": 1061,
+        "width": 107,
+        "height": 55
+      }
+    },
+    {
+      "text": "ee",
+      "confidence": 37.0,
+      "box": {
+        "left": 367,
+        "top": 1126,
+        "width": 158,
+        "height": 72
+      }
+    },
+    {
+      "text": "Vom",
+      "confidence": 56.0,
+      "box": {
+        "left": 564,
+        "top": 1139,
+        "width": 105,
+        "height": 52
+      }
+    },
+    {
+      "text": "D",
+      "confidence": 58.0,
+      "box": {
+        "left": 714,
+        "top": 1155,
+        "width": 42,
+        "height": 36
+      }
+    },
+    {
+      "text": "YrpaM",
+      "confidence": 0.0,
+      "box": {
+        "left": 794,
+        "top": 1149,
+        "width": 190,
+        "height": 47
+      }
+    },
+    {
+      "text": "Fp",
+      "confidence": 0.0,
+      "box": {
+        "left": 1022,
+        "top": 1161,
+        "width": 25,
+        "height": 45
+      }
+    },
+    {
+      "text": "ee",
+      "confidence": 20.0,
+      "box": {
+        "left": 1083,
+        "top": 1144,
+        "width": 308,
+        "height": 104
+      }
+    },
+    {
+      "text": "an",
+      "confidence": 39.0,
+      "box": {
+        "left": 465,
+        "top": 1258,
+        "width": 69,
+        "height": 35
+      }
+    },
+    {
+      "text": "RH",
+      "confidence": 27.0,
+      "box": {
+        "left": 664,
+        "top": 1233,
+        "width": 102,
+        "height": 103
+      }
+    },
+    {
+      "text": "ould",
+      "confidence": 0.0,
+      "box": {
+        "left": 770,
+        "top": 1237,
+        "width": 245,
+        "height": 72
+      }
+    },
+    {
+      "text": "Bam",
+      "confidence": 26.0,
+      "box": {
+        "left": 1050,
+        "top": 1258,
+        "width": 131,
+        "height": 59
+      }
+    },
+    {
+      "text": "ae",
+      "confidence": 19.0,
+      "box": {
+        "left": 1200,
+        "top": 1222,
+        "width": 95,
+        "height": 88
+      }
+    },
+    {
+      "text": "Pex",
+      "confidence": 6.0,
+      "box": {
+        "left": 412,
+        "top": 1368,
+        "width": 191,
+        "height": 83
+      }
+    },
+    {
+      "text": "wee",
+      "confidence": 8.0,
+      "box": {
+        "left": 623,
+        "top": 1309,
+        "width": 157,
+        "height": 88
+      }
+    },
+    {
+      "text": "a2",
+      "confidence": 57.0,
+      "box": {
+        "left": 853,
+        "top": 1360,
+        "width": 31,
+        "height": 40
+      }
+    },
+    {
+      "text": "dceedo?",
+      "confidence": 0.0,
+      "box": {
+        "left": 954,
+        "top": 1352,
+        "width": 239,
+        "height": 53
+      }
+    },
+    {
+      "text": "Look",
+      "confidence": 37.0,
+      "box": {
+        "left": 1240,
+        "top": 1345,
+        "width": 130,
+        "height": 74
+      }
+    },
+    {
+      "text": "ae",
+      "confidence": 47.0,
+      "box": {
+        "left": 412,
+        "top": 1421,
+        "width": 214,
+        "height": 102
+      }
+    },
+    {
+      "text": "~c",
+      "confidence": 42.0,
+      "box": {
+        "left": 637,
+        "top": 1466,
+        "width": 57,
+        "height": 43
+      }
+    },
+    {
+      "text": "elm",
+      "confidence": 15.0,
+      "box": {
+        "left": 721,
+        "top": 1443,
+        "width": 78,
+        "height": 76
+      }
+    },
+    {
+      "text": "UR.",
+      "confidence": 30.0,
+      "box": {
+        "left": 868,
+        "top": 1450,
+        "width": 159,
+        "height": 59
+      }
+    },
+    {
+      "text": "Mie",
+      "confidence": 29.0,
+      "box": {
+        "left": 1075,
+        "top": 1453,
+        "width": 153,
+        "height": 85
+      }
+    },
+    {
+      "text": "gH",
+      "confidence": 23.0,
+      "box": {
+        "left": 232,
+        "top": 1567,
+        "width": 149,
+        "height": 45
+      }
+    },
+    {
+      "text": "pota",
+      "confidence": 0.0,
+      "box": {
+        "left": 394,
+        "top": 1550,
+        "width": 159,
+        "height": 67
+      }
+    },
+    {
+      "text": "ngs",
+      "confidence": 17.0,
+      "box": {
+        "left": 569,
+        "top": 1546,
+        "width": 114,
+        "height": 62
+      }
+    },
+    {
+      "text": "oT",
+      "confidence": 37.0,
+      "box": {
+        "left": 705,
+        "top": 1559,
+        "width": 117,
+        "height": 38
+      }
+    },
+    {
+      "text": "ust",
+      "confidence": 38.0,
+      "box": {
+        "left": 844,
+        "top": 1537,
+        "width": 119,
+        "height": 66
+      }
+    },
+    {
+      "text": "eden",
+      "confidence": 25.0,
+      "box": {
+        "left": 959,
+        "top": 1481,
+        "width": 218,
+        "height": 122
+      }
+    },
+    {
+      "text": "ort",
+      "confidence": 42.0,
+      "box": {
+        "left": 385,
+        "top": 1657,
+        "width": 58,
+        "height": 67
+      }
+    },
+    {
+      "text": "have",
+      "confidence": 0.0,
+      "box": {
+        "left": 495,
+        "top": 1627,
+        "width": 132,
+        "height": 92
+      }
+    },
+    {
+      "text": "«",
+      "confidence": 5.0,
+      "box": {
+        "left": 669,
+        "top": 1649,
+        "width": 23,
+        "height": 60
+      }
+    },
+    {
+      "text": "ie",
+      "confidence": 16.0,
+      "box": {
+        "left": 716,
+        "top": 1658,
+        "width": 211,
+        "height": 43
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 49.0,
+      "box": {
+        "left": 967,
+        "top": 1648,
+        "width": 96,
+        "height": 44
+      }
+    },
+    {
+      "text": "be,",
+      "confidence": 68.0,
+      "box": {
+        "left": 1091,
+        "top": 1624,
+        "width": 115,
+        "height": 83
+      }
+    },
+    {
+      "text": "ea]",
+      "confidence": 13.0,
+      "box": {
+        "left": 442,
+        "top": 1779,
+        "width": 102,
+        "height": 59
+      }
+    },
+    {
+      "text": "doe",
+      "confidence": 51.0,
+      "box": {
+        "left": 582,
+        "top": 1777,
+        "width": 104,
+        "height": 49
+      }
+    },
+    {
+      "text": "mo",
+      "confidence": 80.0,
+      "box": {
+        "left": 708,
+        "top": 1790,
+        "width": 57,
+        "height": 40
+      }
+    },
+    {
+      "text": "es",
+      "confidence": 8.0,
+      "box": {
+        "left": 793,
+        "top": 1775,
+        "width": 45,
+        "height": 52
+      }
+    },
+    {
+      "text": "A",
+      "confidence": 8.0,
+      "box": {
+        "left": 858,
+        "top": 1789,
+        "width": 26,
+        "height": 43
+      }
+    },
+    {
+      "text": "“a5",
+      "confidence": 31.0,
+      "box": {
+        "left": 892,
+        "top": 1759,
+        "width": 59,
+        "height": 84
+      }
+    },
+    {
+      "text": "“Syp",
+      "confidence": 20.0,
+      "box": {
+        "left": 972,
+        "top": 1768,
+        "width": 105,
+        "height": 70
+      }
+    },
+    {
+      "text": "Ly",
+      "confidence": 48.0,
+      "box": {
+        "left": 1133,
+        "top": 1772,
+        "width": 77,
+        "height": 67
+      }
+    },
+    {
+      "text": "sof’.",
+      "confidence": 43.0,
+      "box": {
+        "left": 168,
+        "top": 1872,
+        "width": 152,
+        "height": 51
+      }
+    },
+    {
+      "text": "Snic’",
+      "confidence": 78.0,
+      "box": {
+        "left": 382,
+        "top": 1873,
+        "width": 307,
+        "height": 55
+      }
+    },
+    {
+      "text": "ys",
+      "confidence": 43.0,
+      "box": {
+        "left": 537,
+        "top": 1868,
+        "width": 22,
+        "height": 64
+      }
+    },
+    {
+      "text": "¢7e",
+      "confidence": 9.0,
+      "box": {
+        "left": 596,
+        "top": 1873,
+        "width": 93,
+        "height": 55
+      }
+    },
+    {
+      "text": "|",
+      "confidence": 67.0,
+      "box": {
+        "left": 1076,
+        "top": 1930,
+        "width": 2,
+        "height": 11
+      }
+    },
+    {
+      "text": "he",
+      "confidence": 49.0,
+      "box": {
+        "left": 317,
+        "top": 1918,
+        "width": 91,
+        "height": 76
+      }
+    },
+    {
+      "text": "Pras,",
+      "confidence": 51.0,
+      "box": {
+        "left": 448,
+        "top": 1934,
+        "width": 190,
+        "height": 66
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 49.0,
+      "box": {
+        "left": 762,
+        "top": 1925,
+        "width": 48,
+        "height": 71
+      }
+    },
+    {
+      "text": "me",
+      "confidence": 54.0,
+      "box": {
+        "left": 876,
+        "top": 1952,
+        "width": 65,
+        "height": 58
+      }
+    },
+    {
+      "text": "sO",
+      "confidence": 0.0,
+      "box": {
+        "left": 996,
+        "top": 1931,
+        "width": 143,
+        "height": 57
+      }
+    },
+    {
+      "text": "LO,",
+      "confidence": 35.0,
+      "box": {
+        "left": 515,
+        "top": 2030,
+        "width": 92,
+        "height": 62
+      }
+    },
+    {
+      "text": "8",
+      "confidence": 54.0,
+      "box": {
+        "left": 634,
+        "top": 2041,
+        "width": 26,
+        "height": 44
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 6.0,
+      "box": {
+        "left": 674,
+        "top": 1976,
+        "width": 65,
+        "height": 101
+      }
+    },
+    {
+      "text": "gag",
+      "confidence": 28.0,
+      "box": {
+        "left": 770,
+        "top": 1990,
+        "width": 77,
+        "height": 121
+      }
+    },
+    {
+      "text": "nf",
+      "confidence": 30.0,
+      "box": {
+        "left": 876,
+        "top": 2023,
+        "width": 52,
+        "height": 84
+      }
+    },
+    {
+      "text": "OBS",
+      "confidence": 24.0,
+      "box": {
+        "left": 957,
+        "top": 1994,
+        "width": 203,
+        "height": 80
+      }
+    },
+    {
+      "text": "e979",
+      "confidence": 23.0,
+      "box": {
+        "left": 1179,
+        "top": 2034,
+        "width": 87,
+        "height": 39
+      }
+    },
+    {
+      "text": "ue",
+      "confidence": 79.0,
+      "box": {
+        "left": 493,
+        "top": 2100,
+        "width": 69,
+        "height": 87
+      }
+    },
+    {
+      "text": "Pjey.",
+      "confidence": 38.0,
+      "box": {
+        "left": 590,
+        "top": 2125,
+        "width": 168,
+        "height": 50
+      }
+    },
+    {
+      "text": "ay",
+      "confidence": 35.0,
+      "box": {
+        "left": 798,
+        "top": 2115,
+        "width": 63,
+        "height": 61
+      }
+    },
+    {
+      "text": "“ha",
+      "confidence": 53.0,
+      "box": {
+        "left": 879,
+        "top": 2079,
+        "width": 106,
+        "height": 112
+      }
+    },
+    {
+      "text": "gS",
+      "confidence": 30.0,
+      "box": {
+        "left": 1024,
+        "top": 2112,
+        "width": 106,
+        "height": 58
+      }
+    },
+    {
+      "text": "Oa",
+      "confidence": 24.0,
+      "box": {
+        "left": 1152,
+        "top": 2108,
+        "width": 80,
+        "height": 53
+      }
+    },
+    {
+      "text": "Rue",
+      "confidence": 42.0,
+      "box": {
+        "left": 1276,
+        "top": 2093,
+        "width": 83,
+        "height": 98
+      }
+    },
+    {
+      "text": "sa",
+      "confidence": 48.0,
+      "box": {
+        "left": 540,
+        "top": 2222,
+        "width": 73,
+        "height": 50
+      }
+    },
+    {
+      "text": "ty;",
+      "confidence": 20.0,
+      "box": {
+        "left": 651,
+        "top": 2202,
+        "width": 112,
+        "height": 56
+      }
+    },
+    {
+      "text": "et",
+      "confidence": 24.0,
+      "box": {
+        "left": 801,
+        "top": 2214,
+        "width": 67,
+        "height": 51
+      }
+    },
+    {
+      "text": "a",
+      "confidence": 34.0,
+      "box": {
+        "left": 893,
+        "top": 2219,
+        "width": 53,
+        "height": 56
+      }
+    },
+    {
+      "text": "ay",
+      "confidence": 74.0,
+      "box": {
+        "left": 977,
+        "top": 2216,
+        "width": 72,
+        "height": 40
+      }
+    },
+    {
+      "text": "0",
+      "confidence": 52.0,
+      "box": {
+        "left": 1086,
+        "top": 2215,
+        "width": 23,
+        "height": 28
+      }
+    },
+    {
+      "text": "fe",
+      "confidence": 64.0,
+      "box": {
+        "left": 1116,
+        "top": 2214,
+        "width": 77,
+        "height": 53
+      }
+    },
+    {
+      "text": "Pore",
+      "confidence": 24.0,
+      "box": {
+        "left": 1231,
+        "top": 2200,
+        "width": 159,
+        "height": 75
+      }
+    },
+    {
+      "text": "lay}",
+      "confidence": 6.0,
+      "box": {
+        "left": 1430,
+        "top": 2254,
+        "width": 23,
+        "height": 21
+      }
+    }
+  ]
+}
