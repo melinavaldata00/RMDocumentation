@@ -113,6 +113,14 @@ header{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--white);
   background:#fff;
   border:1px solid #000;
 }
+/* this is a mouse-hover preview -- on touch devices (iPad included) tapping
+   a row fires a synthetic "mouseover" with no matching "mouseout" when the
+   tap navigates away, so the image gets shown and stuck floating at the tap
+   position on top of the experiment detail view. There's no real hover on
+   touch, so the whole feature is meaningless there -- hide it outright. */
+@media (pointer: coarse){
+  .row-preview{display:none!important;}
+}
 .e-row{position:relative;}
 .sub-popover{display:none;position:absolute;left:60px;right:0;top:100%;background:var(--white);
   border:1px solid #000;border-top:none;z-index:40;padding:12px 24px;
@@ -734,6 +742,8 @@ function filter(type,btn){
 /* ══════════════ DETAIL ══════════════ */
 function openExp(id){
   const e=EXP.find(x=>x.id===id);if(!e)return;
+  var rp=document.getElementById('row-preview');
+  if(rp){rp.style.display='none';rp.src='';}
   document.getElementById('d-id').textContent=`experiment ${e.id} · ${e.date}`;
   document.getElementById('d-title').textContent=e.id;
   const b=document.getElementById('d-badge');
